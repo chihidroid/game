@@ -22,1235 +22,851 @@
       background-color: #B3E5FC;
       font-family: 'M PLUS Rounded 1c', sans-serif;
       color: #1E3A5F;
-      -webkit-tap-highlight-color: transparent;
       user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
     }
 
-    /* 外側のセンタリング背景 */
-    .tv-backdrop {
-      width: 100vw;
-      height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: linear-gradient(135deg, #E1F5FE 0%, #B3E5FC 100%);
-      overflow: hidden;
-    }
-
-    /* 16:9 フルスクリーンステージ */
-    .stage-16x9 {
-      position: relative;
-      width: min(100vw, calc(100vh * 16 / 9));
-      height: min(100vh, calc(100vw * 9 / 16));
+    /* 16:9 ステージを画面中央に最大化して収める */
+    #app-stage {
+      width: min(100vw, 177.78vh);
+      height: min(100vh, 56.25vw);
       aspect-ratio: 16 / 9;
-      background:
-        radial-gradient(circle at 10% 15%, rgba(255, 255, 255, 0.9) 0%, transparent 18%),
-        radial-gradient(circle at 90% 14%, rgba(255, 255, 255, 0.9) 0%, transparent 20%),
-        radial-gradient(circle at 50% 94%, rgba(255, 255, 255, 0.8) 0%, transparent 28%),
-        linear-gradient(180deg, #E1F5FE 0%, #B3E5FC 100%);
+      background: linear-gradient(135deg, #E1F5FE 0%, #F0F9FF 50%, #E0F2FE 100%);
+      position: relative;
       overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      box-shadow: 0 20px 60px rgba(2, 136, 209, 0.2);
+      box-shadow: 0 20px 50px rgba(2, 136, 209, 0.25);
     }
 
-    /* ふんわりカード */
-    .cinnamoroll-card {
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(8px);
-      border: 2.5px solid #FFFFFF;
-      box-shadow: 0 8px 20px -4px rgba(79, 195, 247, 0.28), 0 4px 8px -2px rgba(79, 195, 247, 0.14);
-      border-radius: 22px;
-    }
-
-    /* いとこプリセットチップ */
-    .cousin-chip {
-      transition: all 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
-      user-select: none;
-    }
-    .cousin-chip-on {
-      background: linear-gradient(135deg, #81D4FA 0%, #4FC3F7 100%);
-      color: #FFFFFF;
-      border: 2px solid #0288D1;
-      box-shadow: 0 3px 0 #0277BD, 0 5px 10px rgba(79, 195, 247, 0.35);
-      text-shadow: 0 1px 0 rgba(2, 119, 189, 0.4);
-    }
-    .cousin-chip-off {
-      background-color: #F1F5F9;
-      color: #64748B;
-      border: 2px solid #CBD5E1;
-      box-shadow: 0 2px 0 #CBD5E1;
-    }
-    .cousin-chip:active {
-      transform: translateY(2px);
-      box-shadow: none;
-    }
-
-    /* ぷっくりボタン */
-    .btn-cute {
-      transition: all 0.14s cubic-bezier(0.34, 1.56, 0.64, 1);
-      box-shadow: 0 4px 0 #4FC3F7, 0 8px 14px rgba(79, 195, 247, 0.32);
-    }
-    .btn-cute:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 5px 0 #4FC3F7, 0 10px 16px rgba(79, 195, 247, 0.38);
-    }
-    .btn-cute:active {
-      transform: translateY(3px);
-      box-shadow: 0 1px 0 #4FC3F7, 0 3px 6px rgba(79, 195, 247, 0.25);
-    }
-
-    .btn-pink {
-      transition: all 0.14s cubic-bezier(0.34, 1.56, 0.64, 1);
-      box-shadow: 0 5px 0 #EC407A, 0 10px 18px rgba(244, 143, 177, 0.42);
-    }
-    .btn-pink:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 6px 0 #EC407A, 0 12px 20px rgba(244, 143, 177, 0.48);
-    }
-    .btn-pink:active {
-      transform: translateY(3px);
-      box-shadow: 0 2px 0 #EC407A, 0 4px 8px rgba(244, 143, 177, 0.28);
-    }
-
-    /* 雲の浮かぶアニメーション */
-    @keyframes floatSlow {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-6px); }
-    }
-    .animate-float {
-      animation: floatSlow 4s ease-in-out infinite;
-    }
-
-    /* ビンゴケージ回転 */
-    @keyframes spinCage {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
-    }
-    .cage-spinning {
-      animation: spinCage 0.42s linear infinite;
-    }
-
-    /* 中の玉が跳ねるアニメーション */
-    @keyframes bounceBall {
-      0%, 100% { transform: translate(0, 0); }
-      25% { transform: translate(-6px, -10px); }
-      50% { transform: translate(6px, -4px); }
-      75% { transform: translate(-3px, -12px); }
-    }
-    .cage-spinning .inner-ball {
-      animation: bounceBall 0.28s ease-in-out infinite;
-    }
-    .cage-spinning .inner-ball:nth-child(even) {
-      animation-duration: 0.22s;
-      animation-direction: reverse;
-    }
-
-    /* ボールがポンッと飛び出すアニメーション */
-    @keyframes popOut {
-      0% { transform: scale(0.1) translateY(38px); opacity: 0; }
-      55% { transform: scale(1.16) translateY(-8px); opacity: 1; }
-      78% { transform: scale(0.96) translateY(3px); opacity: 1; }
-      100% { transform: scale(1) translateY(0px); opacity: 1; }
-    }
-    .animate-pop-out {
-      animation: popOut 0.52s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-    }
-
-    /* 履歴ボール登場 */
-    @keyframes slideInScale {
-      0% { transform: scale(0.4); opacity: 0; }
-      100% { transform: scale(1); opacity: 1; }
-    }
-    .history-ball-new {
-      animation: slideInScale 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-    }
-
-    /* 参加者カード */
-    .participant-card {
-      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-      user-select: none;
-    }
-    .participant-gray {
-      background-color: #EDF2F7;
-      color: #64748B;
-      border: 2px solid #CBD5E1;
-    }
-    .participant-bingo {
-      background: linear-gradient(135deg, #FCE4EC 0%, #E1F5FE 100%);
-      color: #1E3A5F;
-      border: 2.5px solid #F06292;
-      box-shadow: 0 5px 12px rgba(244, 143, 177, 0.4);
-      transform: scale(1.02);
-    }
-
-    /* 紙吹雪キャンバス */
-    #confetti-canvas {
+    /* ふんわりした雲の背景装飾 */
+    .cloud-bg {
       position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
+      background: rgba(255, 255, 255, 0.65);
+      border-radius: 9999px;
       pointer-events: none;
-      z-index: 40;
+      z-index: 0;
     }
 
-    /* 履歴の折り返しエリア */
-    .history-wrap {
-      display: flex;
-      flex-wrap: wrap;
-      align-content: center;
-      gap: 4px;
+    /* タイトルの白フチ＋水色ドロップシャドウ */
+    .title-text {
+      text-shadow:
+        2px 2px 0 #FFFFFF,
+        -2px -2px 0 #FFFFFF,
+        2px -2px 0 #FFFFFF,
+        -2px 2px 0 #FFFFFF,
+        0 4px 10px rgba(2, 136, 209, 0.28);
+    }
+
+    /* ビンゴケージ回転アニメーション */
+    @keyframes cage-spin {
+      0% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(90deg) scale(1.04); }
+      50% { transform: rotate(180deg) scale(1); }
+      75% { transform: rotate(270deg) scale(1.04); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+    .animate-cage-spin {
+      animation: cage-spin 0.45s linear infinite;
+    }
+
+    /* ボール出現のポップ演出 */
+    @keyframes ball-pop {
+      0% { transform: translateY(40%) scale(0.25); opacity: 0; }
+      60% { transform: translateY(-6%) scale(1.12); opacity: 1; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    .animate-ball-pop {
+      animation: ball-pop 0.52s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* 紙吹雪 */
+    @keyframes confetti-fall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+    }
+    .confetti-piece {
+      position: fixed;
+      top: -20px;
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      pointer-events: none;
+      z-index: 100;
+      animation: confetti-fall 2.6s ease-in forwards;
+    }
+
+    /* スクロールバー装飾（登録リスト用） */
+    .cute-scroll::-webkit-scrollbar {
+      width: 8px;
+    }
+    .cute-scroll::-webkit-scrollbar-track {
+      background: #E1F5FE;
+      border-radius: 999px;
+    }
+    .cute-scroll::-webkit-scrollbar-thumb {
+      background: #81D4FA;
+      border-radius: 999px;
+    }
+    .cute-scroll::-webkit-scrollbar-thumb:hover {
+      background: #4FC3F7;
     }
   </style>
 </head>
-<body>
-  <div class="tv-backdrop">
-    <div id="stage" class="stage-16x9 p-[1.4%] gap-[1.2%]">
+<body class="flex items-center justify-center">
 
-      <!-- 紙吹雪用キャンバス -->
-      <canvas id="confetti-canvas"></canvas>
+  <!-- 16:9 固定比率ステージ -->
+  <div id="app-stage" class="flex flex-col rounded-none sm:rounded-2xl">
+    <!-- 背景の雲 -->
+    <div class="cloud-bg w-48 h-16 top-4 -left-10"></div>
+    <div class="cloud-bg w-64 h-20 top-12 right-8 opacity-60"></div>
+    <div class="cloud-bg w-56 h-16 bottom-6 left-1/4 opacity-50"></div>
+    <div class="cloud-bg w-44 h-14 bottom-10 -right-8"></div>
 
-      <!-- 背景の雲装飾 -->
-      <div class="pointer-events-none absolute top-[11%] left-[2%] text-white/75 text-[2.2vw] animate-float">☁</div>
-      <div class="pointer-events-none absolute bottom-[4%] left-[25%] text-white/70 text-[1.9vw] animate-float" style="animation-delay:1s;">☁</div>
+    <!-- ヘッダー（共通） -->
+    <header class="relative z-10 flex items-center justify-between px-4 py-2 bg-white/80 backdrop-blur border-b-2 border-[#B3E5FC] shrink-0">
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- シナモロール風ミニ雲アイコン -->
+        <svg class="w-8 h-8 sm:w-9 sm:h-9 shrink-0" viewBox="0 0 64 40" fill="none">
+          <path d="M16 34h32c7.73 0 14-5.82 14-13 0-6.5-5.14-11.88-11.88-12.83C48.12 3.35 43.45 0 38 0c-3.7 0-7.05 1.51-9.46 3.94C26.74 2.72 24.55 2 22.17 2 16.09 2 11.17 6.84 11.17 12.81c0 .31.02.62.05.92C5.93 14.95 2 19.63 2 25.2 2 30.06 6.01 34 11 34h5z" fill="#FFFFFF" stroke="#81D4FA" stroke-width="3"/>
+          <circle cx="24" cy="21" r="2.6" fill="#0277BD"/>
+          <circle cx="40" cy="21" r="2.6" fill="#0277BD"/>
+          <ellipse cx="19" cy="24.5" rx="3" ry="1.8" fill="#F8BBD0"/>
+          <ellipse cx="45" cy="24.5" rx="3" ry="1.8" fill="#F8BBD0"/>
+          <path d="M29.5 23.5c1.3 1.5 3.7 1.5 5 0" stroke="#0277BD" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <h1 class="title-text font-black text-[#0288D1] tracking-wide text-[clamp(18px,3.2vh,32px)] leading-none">
+          さえのビンゴやさん
+        </h1>
+        <span class="hidden sm:inline-block bg-[#FCE4EC] text-[#C2185B] font-extrabold text-[clamp(10px,1.5vh,13px)] px-3 py-1 rounded-full border border-[#F8BBD0]">
+          おしょうがつ ビンゴたいかい
+        </span>
+      </div>
 
-      <!-- ==================== 画面1：参加者登録画面 ==================== -->
-      <div id="setup-screen" class="w-full h-full flex flex-col justify-between z-10">
-        <!-- ヘッダー -->
-        <div class="flex items-center justify-between px-2">
-          <div class="flex items-center gap-3">
-            <svg class="w-[4.2vh] h-[4.2vh] min-w-[32px] min-h-[32px] text-white drop-shadow" viewBox="0 0 64 64" fill="currentColor">
-              <path d="M18 42c-6.6 0-12-5.4-12-12 0-5.8 4.2-10.7 9.8-11.8C17.2 11.4 23.2 6 30.5 6c6.8 0 12.6 4.6 14.3 10.9 1.1-.3 2.2-.4 3.4-.4 6.6 0 12 5.4 12 12s-5.4 12-12 12H18z"/>
-              <ellipse cx="24" cy="30" rx="2.5" ry="3.5" fill="#4FC3F7"/>
-              <ellipse cx="40" cy="30" rx="2.5" ry="3.5" fill="#4FC3F7"/>
-              <ellipse cx="19" cy="34" rx="3" ry="1.8" fill="#F8BBD0"/>
-              <ellipse cx="45" cy="34" rx="3" ry="1.8" fill="#F8BBD0"/>
-              <path d="M30 33c1 1.5 3 1.5 4 0" stroke="#4FC3F7" stroke-width="2" fill="none" stroke-linecap="round"/>
-            </svg>
-            <h1 class="text-[clamp(26px,4.2vh,44px)] font-black text-white tracking-wider leading-none" style="text-shadow: 0 3px 0 #0288D1, 0 5px 12px rgba(2,136,209,0.35);">
-              さえのビンゴやさん
-            </h1>
-            <span class="bg-white/95 text-[#EC407A] text-[clamp(11px,1.6vh,15px)] font-extrabold px-3 py-1 rounded-full border-2 border-pink-200 shadow-sm">
-              🎍 おしょうがつ ビンゴたいかい
-            </span>
-          </div>
+      <!-- 右側コントロールボタン -->
+      <div class="flex items-center gap-2">
+        <button id="sound-toggle-btn" class="bg-white hover:bg-[#E1F5FE] active:scale-95 transition border-2 border-[#81D4FA] text-[#0277BD] font-extrabold px-3 py-1 rounded-full text-[clamp(11px,1.6vh,14px)] shadow-sm">
+          🔊 おと ON
+        </button>
+        <button id="reset-game-btn" class="hidden bg-white hover:bg-[#FFF8E1] active:scale-95 transition border-2 border-[#FFE082] text-[#F57C00] font-extrabold px-3 py-1 rounded-full text-[clamp(11px,1.6vh,14px)] shadow-sm">
+          リセット
+        </button>
+        <button id="back-to-setup-btn" class="hidden bg-white hover:bg-[#F3E5F5] active:scale-95 transition border-2 border-[#CE93D8] text-[#7B1FA2] font-extrabold px-3 py-1 rounded-full text-[clamp(11px,1.6vh,14px)] shadow-sm">
+          さんかしゃ
+        </button>
+      </div>
+    </header>
 
-          <button
-            type="button"
-            id="setup-sound-btn"
-            class="bg-white/95 hover:bg-white text-[#0277BD] border-2 border-[#81D4FA] font-extrabold text-[clamp(12px,1.7vh,15px)] px-4 py-1.5 rounded-full shadow-sm cursor-pointer transition-colors"
-          >
-            🔊 おと ON
-          </button>
-        </div>
-
-        <!-- 登録メインカード -->
-        <div class="cinnamoroll-card flex-1 min-h-0 flex flex-col justify-between p-[2vh] mt-[0.8vh] gap-[1.1vh]">
-          <!-- 上段：タイトル＆人数バッジ -->
-          <div class="flex items-center justify-between gap-2 flex-shrink-0">
-            <h2 class="text-[clamp(15px,2.4vh,23px)] font-extrabold text-[#1E3A5F] flex items-center gap-2">
-              <span class="bg-[#B3E5FC] text-[#1E3A5F] w-[3.4vh] h-[3.4vh] rounded-full inline-flex items-center justify-center text-[1.9vh]">☁</span>
+    <!-- 画面1: 参加者登録 -->
+    <main id="setup-screen" class="relative z-10 flex-1 flex flex-col justify-between p-4 sm:p-5 overflow-hidden">
+      <div class="w-full max-w-5xl mx-auto flex-1 flex flex-col bg-white/85 backdrop-blur rounded-3xl border-4 border-[#B3E5FC] shadow-lg p-4 sm:p-5 overflow-hidden">
+        <!-- 上段タイトルと人数バッジ -->
+        <div class="flex items-center justify-between gap-2 mb-3 shrink-0">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">☁️</span>
+            <h2 class="font-black text-[#01579B] text-[clamp(15px,2.4vh,22px)]">
               さんかしゃを とうろくしてね（さいだい 20にん）
             </h2>
-            <span id="participant-count-badge" class="bg-[#E1F5FE] text-[#0277BD] font-extrabold px-4 py-1 rounded-full text-[clamp(13px,2vh,18px)] border-2 border-[#81D4FA]">
-              11 / 20 にん
+          </div>
+          <span id="participant-count-badge" class="bg-[#E1F5FE] text-[#0277BD] font-extrabold px-4 py-1 rounded-full text-[clamp(13px,2vh,18px)] border-2 border-[#81D4FA] shrink-0">
+            0 / 20 にん
+          </span>
+        </div>
+
+        <!-- いとこたちプリセット選択肢 -->
+        <div class="bg-[#F0F9FF] rounded-2xl border-2 border-[#B3E5FC] p-3 mb-3 shrink-0">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-extrabold text-[#0277BD] text-[clamp(12px,1.8vh,15px)]">
+              ✨ いとこたち（タップで 参加ON / OFF）
+            </span>
+            <div class="flex items-center gap-2">
+              <button id="select-all-cousins-btn" class="bg-white hover:bg-[#E1F5FE] active:scale-95 transition border-2 border-[#81D4FA] text-[#0277BD] font-extrabold px-3 py-0.5 rounded-full text-[clamp(11px,1.5vh,13px)]">
+                ぜんいんえらぶ
+              </button>
+              <button id="clear-all-cousins-btn" class="bg-white hover:bg-[#ECEFF1] active:scale-95 transition border-2 border-[#B0BEC5] text-[#546E7A] font-extrabold px-3 py-0.5 rounded-full text-[clamp(11px,1.5vh,13px)]">
+                ぜんぶはずす
+              </button>
+            </div>
+          </div>
+          <div id="cousin-presets-container" class="flex flex-wrap gap-2">
+            <!-- JSでボタン生成 -->
+          </div>
+        </div>
+
+        <!-- その他参加者の自由入力フォーム -->
+        <form id="add-participant-form" class="flex gap-2 mb-3 shrink-0">
+          <input
+            id="participant-name-input"
+            type="text"
+            maxlength="12"
+            placeholder="おとなや ほかのひとの なまえ（れい：パパ）"
+            class="flex-1 bg-white border-2 border-[#81D4FA] focus:border-[#0288D1] focus:outline-none rounded-full px-4 py-2 font-bold text-[#01579B] text-[clamp(13px,2vh,17px)]"
+          >
+          <button
+            type="submit"
+            class="bg-gradient-to-b from-[#4FC3F7] to-[#0288D1] hover:brightness-105 active:scale-95 transition text-white font-black px-5 py-2 rounded-full border-2 border-white shadow-md text-[clamp(13px,2vh,17px)] shrink-0"
+          >
+            ついか ＋
+          </button>
+        </form>
+
+        <!-- 登録済みリスト（縦スクロール対応） -->
+        <div
+          id="participant-list"
+          class="cute-scroll flex-1 min-h-0 overflow-y-auto overscroll-contain bg-[#F8FCFF] rounded-2xl border-2 border-dashed border-[#81D4FA] p-3 flex flex-wrap content-start justify-start items-start gap-2"
+        >
+          <!-- JSでチップ生成 -->
+        </div>
+
+        <!-- 下段アクション -->
+        <div class="flex items-center justify-between pt-3 shrink-0">
+          <button id="clear-participants-btn" class="text-[#78909C] hover:text-[#E53935] font-extrabold underline text-[clamp(12px,1.8vh,15px)] px-2 py-1">
+            ぜんぶけす
+          </button>
+          <button
+            id="start-bingo-btn"
+            class="bg-gradient-to-b from-[#F48FB1] to-[#EC407A] hover:brightness-105 active:scale-95 transition text-white font-black px-10 py-2.5 rounded-full border-4 border-white shadow-lg text-[clamp(16px,2.8vh,24px)]"
+          >
+            ビンゴスタート！ 🎉
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- 画面2: ビンゴ抽選メイン（16:9最適化） -->
+    <main id="game-screen" class="hidden relative z-10 flex-1 flex flex-col p-2 sm:p-3 gap-2 overflow-hidden">
+      <!-- 上部: 当選番号の履歴エリア -->
+      <section class="bg-white/85 backdrop-blur rounded-2xl border-2 border-[#B3E5FC] px-3 py-1.5 shrink-0 flex flex-col gap-1 min-h-[15%]">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="font-black text-[#0277BD] text-[clamp(12px,1.8vh,16px)]">
+              📜 でた すうじ（<span id="drawn-count">0</span> / 75）
+            </span>
+            <span class="bg-[#E1F5FE] text-[#0288D1] font-extrabold px-2 py-0.5 rounded-full text-[clamp(10px,1.4vh,12px)]">
+              のこり <span id="remaining-count">75</span> こ
             </span>
           </div>
-
-          <!-- いとこたちプリセット選択エリア -->
-          <div class="bg-[#F0F9FF] border-2 border-[#81D4FA] rounded-2xl p-[1.3vh] flex-shrink-0">
-            <div class="flex items-center justify-between mb-[0.8vh] gap-2">
-              <span class="text-[clamp(12px,1.8vh,16px)] font-extrabold text-[#0277BD]">
-                ✨ いとこたち（タップで 参加ON / OFF）
-              </span>
-              <div class="flex items-center gap-2">
-                <button
-                  type="button"
-                  id="select-all-cousins-btn"
-                  class="bg-white hover:bg-[#E1F5FE] text-[#0277BD] border-2 border-[#81D4FA] font-extrabold text-[clamp(10px,1.45vh,13px)] px-3 py-0.5 rounded-full cursor-pointer transition-colors"
-                >
-                  ぜんいんえらぶ
-                </button>
-                <button
-                  type="button"
-                  id="deselect-all-cousins-btn"
-                  class="bg-white hover:bg-[#FCE4EC] text-[#64748B] hover:text-[#EC407A] border-2 border-[#CBD5E1] hover:border-pink-300 font-extrabold text-[clamp(10px,1.45vh,13px)] px-3 py-0.5 rounded-full cursor-pointer transition-colors"
-                >
-                  ぜんぶはずす
-                </button>
-              </div>
-            </div>
-            <div id="cousin-preset-grid" class="grid grid-cols-6 gap-[0.9vh]">
-              <!-- JSで生成 -->
-            </div>
-          </div>
-
-          <!-- おとな・ほかの人を追加フォーム -->
-          <form id="add-participant-form" class="flex gap-3 flex-shrink-0">
-            <input
-              type="text"
-              id="participant-name-input"
-              placeholder="おとなや ほかのひとの なまえ（れい：パパ）"
-              maxlength="10"
-              class="flex-1 bg-[#F0F9FF] border-2 border-[#81D4FA] rounded-2xl px-4 py-[0.9vh] text-[clamp(14px,2.2vh,20px)] font-bold text-[#1E3A5F] placeholder-[#64B5F6] focus:outline-none focus:border-[#0288D1] focus:bg-white transition-colors"
-              autocomplete="off"
-            />
-            <button
-              type="submit"
-              id="add-btn"
-              class="btn-cute bg-[#81D4FA] hover:bg-[#4FC3F7] text-[#1E3A5F] font-black px-7 py-[0.9vh] rounded-2xl text-[clamp(14px,2.2vh,20px)] whitespace-nowrap cursor-pointer"
-            >
-              ついか ＋
-            </button>
-          </form>
-
-          <!-- 登録済みリスト（選択中の全員を表示） -->
-          <div class="flex-1 min-h-0 bg-[#F8FDFF] border-2 border-dashed border-[#81D4FA] rounded-2xl p-[1.2vh] flex flex-col justify-center overflow-hidden">
-            <div id="setup-participant-list" class="grid grid-cols-5 gap-[0.9vh] w-full">
-              <!-- JSで生成 -->
-            </div>
-            <p id="empty-list-msg" class="hidden text-center text-[#64B5F6] font-bold text-[clamp(14px,2.2vh,20px)]">
-              いとこを タップするか、うえの わくから なまえを いれてね ☁
-            </p>
-          </div>
-
-          <!-- 下部ボタン -->
-          <div class="flex items-center justify-between gap-4 flex-shrink-0">
-            <button
-              type="button"
-              id="clear-all-btn"
-              class="text-[clamp(13px,1.9vh,16px)] font-bold text-[#64748B] hover:text-[#EC407A] underline underline-offset-4 px-3 py-1.5 cursor-pointer transition-colors"
-            >
-              ぜんぶけす
-            </button>
-
-            <button
-              type="button"
-              id="start-bingo-btn"
-              class="btn-pink bg-gradient-to-r from-[#F48FB1] to-[#F8BBD0] text-white font-black text-[clamp(18px,3.1vh,28px)] px-12 py-[1.2vh] rounded-full tracking-wide cursor-pointer flex items-center justify-center gap-3"
-              style="text-shadow: 0 2px 0 rgba(216,27,96,0.3);"
-            >
-              <span>ビンゴスタート！</span>
-              <span>🎉</span>
+          <div class="flex items-center gap-1">
+            <button id="sort-order-btn" class="bg-[#E1F5FE] hover:bg-[#B3E5FC] text-[#0277BD] font-extrabold px-2.5 py-0.5 rounded-full text-[clamp(10px,1.4vh,12px)] border border-[#81D4FA] transition">
+              でたじゅん
             </button>
           </div>
         </div>
-      </div>
+        <div id="history-container" class="flex flex-wrap items-center gap-1 overflow-hidden">
+          <span class="text-[#90A4AE] font-bold text-[clamp(11px,1.5vh,14px)]">まだ すうじは でていないよ</span>
+        </div>
+      </section>
 
+      <!-- 下部メインエリア: 左サイド参加者 / 中央ビンゴマシーン / 右サイド参加者 -->
+      <div class="flex-1 min-h-0 flex gap-2 sm:gap-3 items-stretch">
+        <!-- 左サイド参加者 -->
+        <aside id="left-players" class="w-[24%] bg-white/75 backdrop-blur rounded-2xl border-2 border-[#B3E5FC] p-2 grid gap-1.5 content-stretch overflow-hidden">
+          <!-- JS生成 -->
+        </aside>
 
-      <!-- ==================== 画面2：ビンゴ抽選メイン画面 ==================== -->
-      <div id="game-screen" class="hidden w-full h-full flex flex-col gap-[1.1vh] z-10 min-h-0">
-
-        <!-- 1. コンパクトヘッダー -->
-        <header class="cinnamoroll-card px-[1.6%] py-[0.8vh] flex items-center justify-between gap-3 flex-shrink-0">
-          <!-- 左側：タイトル＆残り球数 -->
-          <div class="flex items-center gap-2.5 min-w-0">
-            <svg class="w-[3.4vh] h-[3.4vh] min-w-[24px] min-h-[24px] text-[#4FC3F7] flex-shrink-0" viewBox="0 0 64 64" fill="currentColor">
-              <path d="M18 42c-6.6 0-12-5.4-12-12 0-5.8 4.2-10.7 9.8-11.8C17.2 11.4 23.2 6 30.5 6c6.8 0 12.6 4.6 14.3 10.9 1.1-.3 2.2-.4 3.4-.4 6.6 0 12 5.4 12 12s-5.4 12-12 12H18z"/>
-            </svg>
-            <h1 class="text-[clamp(16px,2.7vh,28px)] font-black text-[#1E3A5F] tracking-wide whitespace-nowrap">
-              さえのビンゴやさん
-            </h1>
-            <span id="remaining-badge" class="bg-[#E1F5FE] text-[#0277BD] font-extrabold text-[clamp(11px,1.8vh,16px)] px-3 py-0.5 rounded-full border-2 border-[#81D4FA] whitespace-nowrap">
-              のこり 99こ
-            </span>
+        <!-- 中央ビンゴマシーン -->
+        <section class="flex-1 flex flex-col items-center justify-center relative">
+          <!-- ステータスメッセージ -->
+          <div id="status-message" class="mb-2 bg-white/90 px-5 py-1 rounded-full border-2 border-[#81D4FA] font-black text-[#0277BD] text-[clamp(13px,2.2vh,20px)] shadow-sm">
+            じゅんび OK！
           </div>
 
-          <!-- 右側：操作ボタン -->
-          <div class="flex items-center gap-2 flex-shrink-0">
-            <button
-              type="button"
-              id="game-sound-btn"
-              class="bg-[#E1F5FE] hover:bg-[#B3E5FC] text-[#0277BD] border-2 border-[#81D4FA] font-extrabold text-[clamp(10px,1.5vh,14px)] px-3 py-1 rounded-full transition-colors cursor-pointer whitespace-nowrap"
-            >
-              🔊 おとON
-            </button>
-            <button
-              type="button"
-              id="reset-game-btn"
-              class="bg-white hover:bg-[#FFF8E1] text-[#475569] hover:text-amber-700 border-2 border-[#CBD5E1] hover:border-amber-300 font-bold text-[clamp(10px,1.5vh,14px)] px-3 py-1 rounded-full transition-colors cursor-pointer whitespace-nowrap"
-            >
-              リセット
-            </button>
-            <button
-              type="button"
-              id="back-to-setup-btn"
-              class="bg-white hover:bg-[#FCE4EC] text-[#475569] hover:text-[#EC407A] border-2 border-[#CBD5E1] hover:border-pink-300 font-bold text-[clamp(10px,1.5vh,14px)] px-3 py-1 rounded-full transition-colors cursor-pointer whitespace-nowrap"
-            >
-              せってい
-            </button>
-          </div>
-        </header>
-
-        <!-- 2. 上部：出た数字の履歴エリア -->
-        <section class="cinnamoroll-card px-[1.4%] py-[0.7vh] flex items-center gap-2.5 flex-shrink-0 min-h-[7.6vh] max-h-[11.5vh]">
-          <div class="flex flex-col items-center justify-center flex-shrink-0 pr-2.5 border-r-2 border-[#81D4FA] leading-tight">
-            <span class="text-[clamp(10px,1.5vh,14px)] font-black text-[#0277BD]">でた</span>
-            <span class="text-[clamp(10px,1.5vh,14px)] font-black text-[#0277BD]">すうじ</span>
-          </div>
-
-          <div id="history-container" class="history-wrap flex-1 min-w-0 h-full overflow-hidden">
-            <span class="text-[clamp(12px,1.8vh,16px)] font-bold text-[#64B5F6] pl-2">
-              まだ すうじは でていないよ
-            </span>
-          </div>
-
-          <button
-            type="button"
-            id="toggle-sort-btn"
-            class="flex-shrink-0 bg-[#E1F5FE] hover:bg-[#B3E5FC] text-[#0277BD] border-2 border-[#81D4FA] text-[clamp(10px,1.5vh,14px)] font-extrabold px-3 py-1.5 rounded-xl cursor-pointer transition-colors whitespace-nowrap"
+          <!-- タップできる中央マシーンエリア -->
+          <div
+            id="machine-tap-area"
+            class="relative flex items-center justify-center cursor-pointer active:scale-95 transition-transform"
+            style="width: min(42vh, 30vw); height: min(42vh, 30vw);"
           >
-            でたじゅん
-          </button>
+            <!-- 外側のガラポンケージ装飾 -->
+            <div id="bingo-cage" class="absolute inset-0 rounded-full border-[10px] border-[#4FC3F7] bg-white/60 shadow-inner flex items-center justify-center">
+              <div class="absolute inset-2 rounded-full border-4 border-dashed border-[#81D4FA]"></div>
+            </div>
+
+            <!-- 結果ボール -->
+            <div
+              id="current-ball"
+              class="relative z-10 w-[82%] h-[82%] rounded-full bg-gradient-to-br from-white via-[#E1F5FE] to-[#81D4FA] border-[6px] border-white shadow-xl flex flex-col items-center justify-center"
+            >
+              <!-- 数字 -->
+              <span id="current-number" class="font-black text-[#01579B] text-[clamp(52px,15vh,130px)] leading-none tracking-tight">
+                ?
+              </span>
+            </div>
+          </div>
+
+          <!-- 2行案内テキスト -->
+          <p class="mt-3 text-center font-black text-[#0277BD] text-[clamp(14px,2.4vh,22px)] leading-snug bg-white/75 px-5 py-1.5 rounded-2xl border-2 border-[#B3E5FC] shadow-sm">
+            次の数字を出すには<br>
+            画面の真ん中をタップ
+          </p>
         </section>
 
-        <!-- メイン3カラム（左右参加者 ＋ 中央ビンゴマシーン） -->
-        <main class="flex-1 min-h-0 grid grid-cols-12 gap-[1.2%] items-stretch">
-
-          <!-- 4. 左サイド：参加者前半 -->
-          <section class="col-span-3 cinnamoroll-card p-[1.1vh] flex flex-col min-h-0">
-            <h3 class="text-center text-[clamp(10px,1.5vh,14px)] font-extrabold text-[#0277BD] mb-[0.6vh] tracking-wider flex-shrink-0">
-              ☁ さんかしゃ（ひだり）☁
-            </h3>
-            <div id="left-participants" class="flex-1 min-h-0 grid gap-[0.6vh]">
-              <!-- JSで生成 -->
-            </div>
-          </section>
-
-          <!-- 3. 中央：ビンゴマシーンエリア -->
-          <section
-            id="lottery-tap-area"
-            class="col-span-6 cinnamoroll-card p-[1.4vh] flex flex-col items-center justify-between relative cursor-pointer select-none overflow-hidden active:scale-[0.99] transition-transform min-h-0"
-          >
-            <!-- 上部ステータスバッジ -->
-            <div id="status-badge" class="bg-[#E1F5FE] text-[#0277BD] font-extrabold text-[clamp(12px,2vh,18px)] px-5 py-1 rounded-full border-2 border-[#81D4FA] z-10 flex-shrink-0">
-              じゅんび ＯＫ！
-            </div>
-
-            <!-- ビンゴマシーン＆結果ボール -->
-            <div class="relative flex flex-col items-center justify-center flex-1 w-full min-h-0 z-10">
-              <div class="relative h-[94%] max-h-[40vh] aspect-square flex items-center justify-center">
-                <svg viewBox="0 0 240 240" class="w-full h-full drop-shadow-md">
-                  <!-- 土台の足 -->
-                  <path d="M55 205 L80 140 L96 140 L75 205 Z" fill="#81D4FA" stroke="#0288D1" stroke-width="3" stroke-linejoin="round"/>
-                  <path d="M185 205 L160 140 L144 140 L165 205 Z" fill="#81D4FA" stroke="#0288D1" stroke-width="3" stroke-linejoin="round"/>
-                  <rect x="40" y="200" width="160" height="18" rx="9" fill="#FFFFFF" stroke="#0288D1" stroke-width="3"/>
-
-                  <!-- 回転するビンゴケージ -->
-                  <g id="bingo-cage" style="transform-origin: 120px 110px;">
-                    <circle cx="120" cy="110" r="78" fill="#E1F5FE" stroke="#0288D1" stroke-width="6"/>
-                    <!-- 中のカラフルな玉 -->
-                    <circle class="inner-ball" cx="88" cy="135" r="14" fill="#F8BBD0" stroke="#fff" stroke-width="2"/>
-                    <circle class="inner-ball" cx="118" cy="145" r="15" fill="#FFF59D" stroke="#fff" stroke-width="2"/>
-                    <circle class="inner-ball" cx="148" cy="132" r="14" fill="#B3E5FC" stroke="#fff" stroke-width="2"/>
-                    <circle class="inner-ball" cx="102" cy="115" r="13" fill="#C8E6C9" stroke="#fff" stroke-width="2"/>
-                    <circle class="inner-ball" cx="135" cy="108" r="14" fill="#E1BEE7" stroke="#fff" stroke-width="2"/>
-                    <circle class="inner-ball" cx="115" cy="88" r="12" fill="#FFCCBC" stroke="#fff" stroke-width="2"/>
-                    <circle class="inner-ball" cx="82" cy="105" r="12" fill="#81D4FA" stroke="#fff" stroke-width="2"/>
-                    <circle class="inner-ball" cx="154" cy="100" r="11" fill="#F48FB1" stroke="#fff" stroke-width="2"/>
-                    <!-- あみあみ線 -->
-                    <circle cx="120" cy="110" r="78" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-dasharray="10 8"/>
-                    <ellipse cx="120" cy="110" rx="78" ry="26" fill="none" stroke="#0288D1" stroke-width="2.5" opacity="0.5"/>
-                    <ellipse cx="120" cy="110" rx="26" ry="78" fill="none" stroke="#0288D1" stroke-width="2.5" opacity="0.5"/>
-                    <line x1="42" y1="110" x2="198" y2="110" stroke="#0288D1" stroke-width="2.5" opacity="0.5"/>
-                    <line x1="120" y1="32" x2="120" y2="188" stroke="#0288D1" stroke-width="2.5" opacity="0.5"/>
-                    <!-- 中心軸 -->
-                    <circle cx="120" cy="110" r="11" fill="#FFFFFF" stroke="#0288D1" stroke-width="4"/>
-                  </g>
-                </svg>
-
-                <!-- 大きな抽選結果ボール -->
-                <div
-                  id="current-ball"
-                  class="hidden absolute inset-0 m-auto w-[84%] h-[84%] rounded-full flex items-center justify-center border-[6px] border-white shadow-2xl"
-                  style="background: radial-gradient(circle at 30% 30%, #FFFFFF 0%, #B3E5FC 45%, #4FC3F7 100%); box-shadow: 0 12px 30px rgba(2, 136, 209, 0.45), inset 0 -6px 14px rgba(2, 136, 209, 0.25);"
-                >
-                  <span
-                    id="current-number-text"
-                    class="text-[clamp(62px,15.5vh,155px)] font-black text-white leading-none"
-                    style="text-shadow: 0 5px 0 #0277BD, 0 10px 18px rgba(2,119,189,0.35);"
-                  >
-                    ?
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <!-- 下部案内テキスト（必ず2行表示） -->
-            <div class="w-full text-center z-10 flex-shrink-0">
-              <p
-                id="tap-guide-text"
-                class="inline-block bg-white/95 border-2 border-[#4FC3F7] text-[#1E3A5F] font-extrabold text-[clamp(13px,2.2vh,21px)] leading-snug px-7 py-[0.8vh] rounded-2xl shadow-md animate-pulse"
-              >
-                次の数字を出すには<br>
-                画面の真ん中をタップ
-              </p>
-            </div>
-          </section>
-
-          <!-- 4. 右サイド：参加者後半 -->
-          <section class="col-span-3 cinnamoroll-card p-[1.1vh] flex flex-col min-h-0">
-            <h3 class="text-center text-[clamp(10px,1.5vh,14px)] font-extrabold text-[#0277BD] mb-[0.6vh] tracking-wider flex-shrink-0">
-              ☁ さんかしゃ（みぎ）☁
-            </h3>
-            <div id="right-participants" class="flex-1 min-h-0 grid gap-[0.6vh]">
-              <!-- JSで生成 -->
-            </div>
-          </section>
-
-        </main>
+        <!-- 右サイド参加者 -->
+        <aside id="right-players" class="w-[24%] bg-white/75 backdrop-blur rounded-2xl border-2 border-[#B3E5FC] p-2 grid gap-1.5 content-stretch overflow-hidden">
+          <!-- JS生成 -->
+        </aside>
       </div>
+    </main>
+  </div>
 
-      <!-- カスタム確認モーダル -->
-      <div id="confirm-modal" class="hidden absolute inset-0 z-50 flex items-center justify-center bg-sky-900/35 backdrop-blur-sm p-4">
-        <div class="cinnamoroll-card p-6 max-w-md w-full text-center">
-          <p id="confirm-modal-message" class="text-[clamp(16px,2.5vh,22px)] font-extrabold text-[#1E3A5F] mb-6"></p>
-          <div class="flex gap-3 justify-center">
-            <button
-              id="confirm-cancel-btn"
-              class="flex-1 bg-[#ECEFF1] hover:bg-[#CFD8DC] text-[#334155] font-bold py-3 rounded-2xl cursor-pointer transition-colors text-[clamp(14px,2vh,18px)]"
-            >
-              やめる
-            </button>
-            <button
-              id="confirm-ok-btn"
-              class="flex-1 btn-pink bg-[#F48FB1] text-white font-extrabold py-3 rounded-2xl cursor-pointer text-[clamp(14px,2vh,18px)]"
-            >
-              ＯＫ
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- トースト通知 -->
-      <div id="toast" class="hidden absolute bottom-5 left-1/2 -translate-x-1/2 z-50 bg-[#1E3A5F] text-white font-bold px-6 py-2.5 rounded-full shadow-lg text-[clamp(13px,2vh,18px)] whitespace-nowrap"></div>
-
-    </div>
+  <!-- トースト通知 -->
+  <div id="toast-box" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-[#01579B]/95 text-white font-extrabold px-6 py-2.5 rounded-full shadow-xl text-sm sm:text-base border-2 border-white">
   </div>
 
   <script>
-    // ========================================================
-    // 状態管理（State）
-    // ========================================================
+    // =========================================================================
+    // 定数・状態管理
+    // =========================================================================
     const MAX_PARTICIPANTS = 20;
-    const MIN_NUMBER = 1;
-    const MAX_NUMBER = 99;
-
-    // スタンダードで選べる「いとこたち」プリセット（11名）
+    const MAX_NUMBER = 75; // 75ボール・ビンゴ（市販カード対応）
     const COUSIN_PRESETS = [
       'さや', 'あきと', 'りゅうせい', 'ひな', 'はるき',
       'さえ', 'とあ', 'さく', 'きき', 'なつき', 'みなと'
     ];
 
-    // 初期状態はいとこたち11名全員を選択済み
-    let participants = COUSIN_PRESETS.map((name, idx) => ({
-      id: idx + 1,
-      name,
-      isBingo: false,
-      bingoOrder: null
-    }));
-    let nextParticipantId = COUSIN_PRESETS.length + 1;
-    let bingoCounter = 0;
-
-    let remainingNumbers = [];
-    let drawnHistory = [];
+    // 初期状態は全員外した状態（0にん）でスタート
+    let nextParticipantId = 1;
+    let participants = []; // { id, name, reach, bingo, rank }
+    let bingoOrder = [];   // BINGOしたidを順番に保持（順位ズレ防止）
+    let drawnNumbers = []; // 出た数字の配列（出た順）
     let isDrawing = false;
     let sortMode = 'drawn'; // 'drawn' | 'asc'
     let soundEnabled = true;
-    let confirmCallback = null;
 
-    const ballGradients = [
-      'radial-gradient(circle at 30% 30%, #FFFFFF 0%, #B3E5FC 45%, #4FC3F7 100%)',
-      'radial-gradient(circle at 30% 30%, #FFFFFF 0%, #FCE4EC 45%, #F48FB1 100%)',
-      'radial-gradient(circle at 30% 30%, #FFFFFF 0%, #FFF9C4 45%, #FFD54F 100%)',
-      'radial-gradient(circle at 30% 30%, #FFFFFF 0%, #E1BEE7 45%, #BA68C8 100%)',
-      'radial-gradient(circle at 30% 30%, #FFFFFF 0%, #C8E6C9 45%, #81C784 100%)'
-    ];
-
-    const historyBallColors = [
-      'bg-[#81D4FA] text-[#1E3A5F] border-[#0288D1]',
-      'bg-[#F48FB1] text-white border-[#D81B60]',
-      'bg-[#FFD54F] text-[#4E342E] border-[#F57F17]',
-      'bg-[#CE93D8] text-white border-[#8E24AA]',
-      'bg-[#A5D6A7] text-[#1B5E20] border-[#388E3C]'
-    ];
-
-    // ========================================================
-    // サウンドエンジン（Web Audio API：外部音源不要）
-    // ガラガラ抽選音（打撃音＋ノイズ）、確定ポン音、BINGOファンファーレ
-    // ========================================================
+    // Web Audio API
     let audioCtx = null;
-    let noiseBuffer = null;
-    let rattleTimer = null;
 
+    // DOM要素
+    const setupScreen = document.getElementById('setup-screen');
+    const gameScreen = document.getElementById('game-screen');
+    const soundToggleBtn = document.getElementById('sound-toggle-btn');
+    const resetGameBtn = document.getElementById('reset-game-btn');
+    const backToSetupBtn = document.getElementById('back-to-setup-btn');
+
+    const participantCountBadge = document.getElementById('participant-count-badge');
+    const cousinPresetsContainer = document.getElementById('cousin-presets-container');
+    const selectAllCousinsBtn = document.getElementById('select-all-cousins-btn');
+    const clearAllCousinsBtn = document.getElementById('clear-all-cousins-btn');
+    const addParticipantForm = document.getElementById('add-participant-form');
+    const participantNameInput = document.getElementById('participant-name-input');
+    const participantList = document.getElementById('participant-list');
+    const clearParticipantsBtn = document.getElementById('clear-participants-btn');
+    const startBingoBtn = document.getElementById('start-bingo-btn');
+
+    const drawnCountEl = document.getElementById('drawn-count');
+    const remainingCountEl = document.getElementById('remaining-count');
+    const sortOrderBtn = document.getElementById('sort-order-btn');
+    const historyContainer = document.getElementById('history-container');
+    const leftPlayersEl = document.getElementById('left-players');
+    const rightPlayersEl = document.getElementById('right-players');
+
+    const statusMessageEl = document.getElementById('status-message');
+    const machineTapArea = document.getElementById('machine-tap-area');
+    const bingoCageEl = document.getElementById('bingo-cage');
+    const currentBallEl = document.getElementById('current-ball');
+    const currentNumberEl = document.getElementById('current-number');
+    const toastBox = document.getElementById('toast-box');
+
+    // =========================================================================
+    // 音声読み上げ（Web Speech API）
+    // =========================================================================
+    function speakNumber(num) {
+      if (!soundEnabled || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(`${num}ばん！`);
+        utter.lang = 'ja-JP';
+        utter.rate = 1.05;
+        utter.pitch = 1.15;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        // 非対応環境では無視
+      }
+    }
+
+    // =========================================================================
+    // Web Audio API（ガラガラ抽選音・確定音・BINGOファンファーレ）
+    // =========================================================================
     function ensureAudioContext() {
-      if (!soundEnabled) return null;
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return null;
       if (!audioCtx) {
-        audioCtx = new AudioCtx();
-      }
-      if (audioCtx.state === 'suspended') {
-        audioCtx.resume().catch(() => {});
-      }
-      if (!noiseBuffer) {
-        const bufferSize = Math.floor(audioCtx.sampleRate * 0.08);
-        noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-        const data = noiseBuffer.getChannelData(0);
-        for (let i = 0; i < bufferSize; i++) {
-          data[i] = Math.random() * 2 - 1;
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
         }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
       }
       return audioCtx;
     }
 
-    // 玉がケージの中で当たる「カラッ・ガラッ」という1打音
-    function playRattleClack() {
+    function playRattleSound() {
       if (!soundEnabled) return;
       const ctx = ensureAudioContext();
       if (!ctx) return;
+
       const now = ctx.currentTime;
-
-      // 短いノイズ（木の枠や金属網の擦れ音）
-      const noise = ctx.createBufferSource();
-      noise.buffer = noiseBuffer;
-      const filter = ctx.createBiquadFilter();
-      filter.type = 'bandpass';
-      filter.frequency.setValueAtTime(950 + Math.random() * 1400, now);
-      filter.Q.setValueAtTime(2.8, now);
-      const nGain = ctx.createGain();
-      nGain.gain.setValueAtTime(0.09, now);
-      nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
-      noise.connect(filter);
-      filter.connect(nGain);
-      nGain.connect(ctx.destination);
-      noise.start(now);
-      noise.stop(now + 0.05);
-
-      // 硬い玉の打撃音（短いサイン/トライアングル減衰）
+      // カラカラ玉が当たる打撃音
       const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
       osc.type = 'triangle';
-      const baseFreq = 520 + Math.random() * 680;
-      osc.frequency.setValueAtTime(baseFreq, now);
-      osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.48, now + 0.04);
-      const oGain = ctx.createGain();
-      oGain.gain.setValueAtTime(0.11, now);
-      oGain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
-      osc.connect(oGain);
-      oGain.connect(ctx.destination);
+      osc.frequency.setValueAtTime(520 + Math.random() * 480, now);
+      osc.frequency.exponentialRampToValueAtTime(180 + Math.random() * 120, now + 0.045);
+
+      gain.gain.setValueAtTime(0.16, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
       osc.start(now);
-      osc.stop(now + 0.05);
+      osc.stop(now + 0.055);
     }
 
-    // ガラガラ連続音スタート
-    function startRattleSound() {
-      stopRattleSound();
-      if (!soundEnabled) return;
-      ensureAudioContext();
-      const scheduleNext = () => {
-        playRattleClack();
-        // ランダム間隔で本物のガラポンの不規則さを再現
-        const nextDelay = 55 + Math.random() * 65;
-        rattleTimer = setTimeout(scheduleNext, nextDelay);
-      };
-      scheduleNext();
-    }
-
-    // ガラガラ音ストップ
-    function stopRattleSound() {
-      if (rattleTimer) {
-        clearTimeout(rattleTimer);
-        rattleTimer = null;
-      }
-    }
-
-    // 確定時の「ポン！」＆可愛い和音
-    function playPopSound() {
+    function playPopRevealSound() {
       if (!soundEnabled) return;
       const ctx = ensureAudioContext();
       if (!ctx) return;
       const now = ctx.currentTime;
 
-      // ポンッと弾ける低〜高スイープ
-      const pop = ctx.createOscillator();
-      pop.type = 'sine';
-      pop.frequency.setValueAtTime(280, now);
-      pop.frequency.exponentialRampToValueAtTime(760, now + 0.09);
-      const pGain = ctx.createGain();
-      pGain.gain.setValueAtTime(0.18, now);
-      pGain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
-      pop.connect(pGain);
-      pGain.connect(ctx.destination);
-      pop.start(now);
-      pop.stop(now + 0.15);
-
-      // きらきら和音
-      [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((freq, idx) => {
         const osc = ctx.createOscillator();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(freq, now + 0.03 * i);
-        const g = ctx.createGain();
-        g.gain.setValueAtTime(0.09, now + 0.03 * i);
-        g.gain.exponentialRampToValueAtTime(0.001, now + 0.35 + 0.03 * i);
-        osc.connect(g);
-        g.connect(ctx.destination);
-        osc.start(now + 0.03 * i);
-        osc.stop(now + 0.4 + 0.03 * i);
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        const t = now + idx * 0.06;
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.14, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.3);
       });
     }
 
-    // BINGO達成時のファンファーレ
     function playBingoFanfare() {
       if (!soundEnabled) return;
       const ctx = ensureAudioContext();
       if (!ctx) return;
       const now = ctx.currentTime;
-      const notes = [
-        { f: 523.25, t: 0, d: 0.12 },
-        { f: 659.25, t: 0.09, d: 0.12 },
-        { f: 783.99, t: 0.18, d: 0.12 },
-        { f: 1046.5, t: 0.27, d: 0.45 },
-        { f: 1318.5, t: 0.27, d: 0.45 }
+
+      const melody = [
+        { f: 523.25, t: 0.00, d: 0.14 },
+        { f: 659.25, t: 0.12, d: 0.14 },
+        { f: 783.99, t: 0.24, d: 0.14 },
+        { f: 1046.5, t: 0.38, d: 0.45 }
       ];
-      notes.forEach(n => {
+      melody.forEach(n => {
         const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(n.f, now + n.t);
-        const g = ctx.createGain();
-        g.gain.setValueAtTime(0.14, now + n.t);
-        g.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
-        osc.connect(g);
-        g.connect(ctx.destination);
+        gain.gain.setValueAtTime(0.2, now + n.t);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
         osc.start(now + n.t);
-        osc.stop(now + n.t + n.d + 0.02);
+        osc.stop(now + n.t + n.d + 0.05);
       });
     }
 
-    function updateSoundButtons() {
-      const setupBtn = document.getElementById('setup-sound-btn');
-      const gameBtn = document.getElementById('game-sound-btn');
-      setupBtn.textContent = soundEnabled ? '🔊 おと ON' : '🔇 おと OFF';
-      gameBtn.textContent = soundEnabled ? '🔊 おとON' : '🔇 おとOFF';
+    function showToast(msg) {
+      toastBox.textContent = msg;
+      toastBox.classList.remove('hidden');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        toastBox.classList.add('hidden');
+      }, 2200);
     }
 
-    function toggleSound() {
-      soundEnabled = !soundEnabled;
-      updateSoundButtons();
-      if (soundEnabled) {
-        ensureAudioContext();
-        playRattleClack();
-      } else {
-        stopRattleSound();
-      }
-    }
-    document.getElementById('setup-sound-btn').addEventListener('click', toggleSound);
-    document.getElementById('game-sound-btn').addEventListener('click', toggleSound);
-
-    // ========================================================
-    // 紙吹雪エフェクト
-    // ========================================================
-    const stageEl = document.getElementById('stage');
-    const confettiCanvas = document.getElementById('confetti-canvas');
-    const cCtx = confettiCanvas.getContext('2d');
-    let confettiParticles = [];
-    let confettiAnimId = null;
-
-    function resizeConfetti() {
-      const rect = stageEl.getBoundingClientRect();
-      confettiCanvas.width = rect.width || 1280;
-      confettiCanvas.height = rect.height || 720;
-    }
-    window.addEventListener('resize', resizeConfetti);
-    resizeConfetti();
-
-    function launchConfetti(count = 55) {
-      resizeConfetti();
-      const colors = ['#81D4FA', '#F48FB1', '#FFF59D', '#CE93D8', '#A5D6A7', '#FFFFFF'];
-      const w = confettiCanvas.width;
-      const h = confettiCanvas.height;
-      for (let i = 0; i < count; i++) {
-        confettiParticles.push({
-          x: w / 2 + (Math.random() - 0.5) * (w * 0.28),
-          y: h / 2 - h * 0.08,
-          vx: (Math.random() - 0.5) * 16,
-          vy: (Math.random() - 0.92) * 15,
-          size: Math.random() * 9 + 6,
-          color: colors[Math.floor(Math.random() * colors.length)],
-          rotation: Math.random() * 360,
-          vr: (Math.random() - 0.5) * 14,
-          life: 1
-        });
-      }
-      if (!confettiAnimId) animateConfetti();
-    }
-
-    function animateConfetti() {
-      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
-      confettiParticles.forEach(p => {
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += 0.36;
-        p.rotation += p.vr;
-        p.life -= 0.013;
-      });
-      confettiParticles = confettiParticles.filter(p => p.life > 0);
-
-      confettiParticles.forEach(p => {
-        cCtx.save();
-        cCtx.translate(p.x, p.y);
-        cCtx.rotate((p.rotation * Math.PI) / 180);
-        cCtx.globalAlpha = Math.max(0, p.life);
-        cCtx.fillStyle = p.color;
-        cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
-        cCtx.restore();
-      });
-
-      if (confettiParticles.length > 0) {
-        confettiAnimId = requestAnimationFrame(animateConfetti);
-      } else {
-        confettiAnimId = null;
-        cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+    function launchConfetti() {
+      const colors = ['#4FC3F7', '#F48FB1', '#FFE082', '#81C784', '#CE93D8', '#FFFFFF'];
+      for (let i = 0; i < 45; i++) {
+        const el = document.createElement('div');
+        el.className = 'confetti-piece';
+        el.style.left = Math.random() * 100 + 'vw';
+        el.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        el.style.animationDuration = (1.8 + Math.random() * 1.4) + 's';
+        el.style.animationDelay = (Math.random() * 0.2) + 's';
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 3400);
       }
     }
 
-    // ========================================================
-    // UIヘルパー（トースト＆確認モーダル）
-    // ========================================================
-    let toastTimer = null;
-    function showToast(message) {
-      const toast = document.getElementById('toast');
-      toast.textContent = message;
-      toast.classList.remove('hidden');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toast.classList.add('hidden'), 2000);
+    // =========================================================================
+    // 画面1: 参加者登録ロジック
+    // =========================================================================
+    function isParticipantRegistered(name) {
+      return participants.some(p => p.name === name);
     }
-
-    function showConfirm(message, onOk) {
-      document.getElementById('confirm-modal-message').textContent = message;
-      document.getElementById('confirm-modal').classList.remove('hidden');
-      confirmCallback = onOk;
-    }
-
-    document.getElementById('confirm-cancel-btn').addEventListener('click', () => {
-      document.getElementById('confirm-modal').classList.add('hidden');
-      confirmCallback = null;
-    });
-    document.getElementById('confirm-ok-btn').addEventListener('click', () => {
-      document.getElementById('confirm-modal').classList.add('hidden');
-      if (typeof confirmCallback === 'function') confirmCallback();
-      confirmCallback = null;
-    });
-
-    // ========================================================
-    // 画面1：参加者登録ロジック
-    // ========================================================
-    const setupScreen = document.getElementById('setup-screen');
-    const gameScreen = document.getElementById('game-screen');
-    const cousinPresetGrid = document.getElementById('cousin-preset-grid');
-    const selectAllCousinsBtn = document.getElementById('select-all-cousins-btn');
-    const deselectAllCousinsBtn = document.getElementById('deselect-all-cousins-btn');
-    const addForm = document.getElementById('add-participant-form');
-    const nameInput = document.getElementById('participant-name-input');
-    const setupListEl = document.getElementById('setup-participant-list');
-    const emptyListMsg = document.getElementById('empty-list-msg');
-    const countBadge = document.getElementById('participant-count-badge');
-    const clearAllBtn = document.getElementById('clear-all-btn');
-    const startBingoBtn = document.getElementById('start-bingo-btn');
 
     function renderCousinPresets() {
-      cousinPresetGrid.innerHTML = '';
-      COUSIN_PRESETS.forEach((name) => {
-        const isSelected = participants.some(p => p.name === name);
+      cousinPresetsContainer.innerHTML = '';
+      COUSIN_PRESETS.forEach(name => {
+        const active = isParticipantRegistered(name);
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `cousin-chip rounded-xl px-2 py-[0.8vh] font-extrabold text-[clamp(12px,1.9vh,17px)] flex items-center justify-center gap-1 cursor-pointer truncate ${
-          isSelected ? 'cousin-chip-on' : 'cousin-chip-off'
-        }`;
-        btn.textContent = isSelected ? `✓ ${name}` : name;
-
+        btn.className = active
+          ? 'bg-gradient-to-b from-[#4FC3F7] to-[#0288D1] text-white border-2 border-[#0277BD] font-extrabold px-3.5 py-1.5 rounded-full text-[clamp(12px,1.8vh,15px)] shadow-sm active:scale-95 transition'
+          : 'bg-white hover:bg-[#E1F5FE] text-[#546E7A] border-2 border-[#CFD8DC] font-extrabold px-3.5 py-1.5 rounded-full text-[clamp(12px,1.8vh,15px)] active:scale-95 transition';
+        btn.textContent = (active ? '✓ ' : '＋ ') + name;
         btn.addEventListener('click', () => {
-          if (isSelected) {
+          ensureAudioContext();
+          if (active) {
             participants = participants.filter(p => p.name !== name);
           } else {
             if (participants.length >= MAX_PARTICIPANTS) {
-              showToast(`最大 ${MAX_PARTICIPANTS} にんまで とうろくできるよ！`);
+              showToast('さいだい 20にん までだよ！');
               return;
             }
-            participants.push({ id: nextParticipantId++, name, isBingo: false, bingoOrder: null });
+            participants.push({ id: nextParticipantId++, name, reach: false, bingo: false, rank: null });
           }
-          renderSetupParticipants();
+          renderSetup();
         });
-
-        cousinPresetGrid.appendChild(btn);
+        cousinPresetsContainer.appendChild(btn);
       });
+    }
+
+    function renderParticipantList() {
+      participantCountBadge.textContent = `${participants.length} / ${MAX_PARTICIPANTS} にん`;
+      participantList.innerHTML = '';
+
+      if (participants.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'w-full my-auto text-center text-[#90A4AE] font-bold text-[clamp(13px,2vh,17px)] py-4';
+        empty.textContent = 'うえの ボタンを タップするか、なまえを ついかしてね！';
+        participantList.appendChild(empty);
+        return;
+      }
+
+      participants.forEach((p, idx) => {
+        const chip = document.createElement('div');
+        chip.className = 'bg-white border-2 border-[#81D4FA] rounded-full pl-2 pr-2.5 py-1 flex items-center gap-1.5 shadow-sm';
+        chip.innerHTML = `
+          <span class="bg-[#E1F5FE] text-[#0277BD] font-black text-xs w-5 h-5 rounded-full flex items-center justify-center">${idx + 1}</span>
+          <span class="font-extrabold text-[#01579B] text-[clamp(12px,1.8vh,15px)]">${p.name}</span>
+          <button type="button" class="text-[#90A4AE] hover:text-[#E53935] font-black text-sm leading-none px-1">×</button>
+        `;
+        chip.querySelector('button').addEventListener('click', () => {
+          participants = participants.filter(item => item.id !== p.id);
+          renderSetup();
+        });
+        participantList.appendChild(chip);
+      });
+    }
+
+    function renderSetup() {
+      renderCousinPresets();
+      renderParticipantList();
     }
 
     selectAllCousinsBtn.addEventListener('click', () => {
-      let addedCount = 0;
-      COUSIN_PRESETS.forEach((name) => {
-        const exists = participants.some(p => p.name === name);
-        if (!exists && participants.length < MAX_PARTICIPANTS) {
-          participants.push({ id: nextParticipantId++, name, isBingo: false, bingoOrder: null });
-          addedCount++;
+      ensureAudioContext();
+      COUSIN_PRESETS.forEach(name => {
+        if (!isParticipantRegistered(name) && participants.length < MAX_PARTICIPANTS) {
+          participants.push({ id: nextParticipantId++, name, reach: false, bingo: false, rank: null });
         }
       });
-      if (addedCount > 0) {
-        renderSetupParticipants();
-        showToast('いとこたちを ぜんいん えらんだよ！');
-      } else if (participants.length >= MAX_PARTICIPANTS) {
-        showToast(`最大 ${MAX_PARTICIPANTS} にんまで とうろくできるよ！`);
-      }
+      renderSetup();
     });
 
-    deselectAllCousinsBtn.addEventListener('click', () => {
+    clearAllCousinsBtn.addEventListener('click', () => {
       participants = participants.filter(p => !COUSIN_PRESETS.includes(p.name));
-      renderSetupParticipants();
-      showToast('いとこたちを はずしたよ');
+      renderSetup();
     });
 
-    function renderSetupParticipants() {
-      renderCousinPresets();
-      setupListEl.innerHTML = '';
-      countBadge.textContent = `${participants.length} / ${MAX_PARTICIPANTS} にん`;
-
-      if (participants.length === 0) {
-        emptyListMsg.classList.remove('hidden');
-        setupListEl.classList.add('hidden');
-      } else {
-        emptyListMsg.classList.add('hidden');
-        setupListEl.classList.remove('hidden');
-        participants.forEach((p, idx) => {
-          const chip = document.createElement('div');
-          chip.className = 'flex items-center justify-between gap-1.5 bg-white border-2 border-[#81D4FA] text-[#1E3A5F] font-bold px-2.5 py-[0.7vh] rounded-2xl shadow-sm min-w-0';
-
-          const leftWrap = document.createElement('div');
-          leftWrap.className = 'flex items-center gap-1.5 min-w-0';
-
-          const numSpan = document.createElement('span');
-          numSpan.className = 'text-[clamp(10px,1.35vh,12px)] bg-[#E1F5FE] text-[#0277BD] w-[2.5vh] h-[2.5vh] min-w-[18px] min-h-[18px] rounded-full inline-flex items-center justify-center font-extrabold flex-shrink-0';
-          numSpan.textContent = idx + 1;
-
-          const nameSpan = document.createElement('span');
-          nameSpan.className = 'text-[clamp(12px,1.9vh,17px)] truncate';
-          nameSpan.textContent = p.name;
-
-          leftWrap.appendChild(numSpan);
-          leftWrap.appendChild(nameSpan);
-
-          const delBtn = document.createElement('button');
-          delBtn.type = 'button';
-          delBtn.className = 'text-[#64B5F6] hover:text-[#EC407A] font-black text-[clamp(15px,2vh,20px)] leading-none cursor-pointer transition-colors flex-shrink-0 px-0.5';
-          delBtn.textContent = '×';
-          delBtn.setAttribute('aria-label', `${p.name}をさくじょ`);
-          delBtn.addEventListener('click', () => {
-            participants = participants.filter(item => item.id !== p.id);
-            renderSetupParticipants();
-          });
-
-          chip.appendChild(leftWrap);
-          chip.appendChild(delBtn);
-          setupListEl.appendChild(chip);
-        });
-      }
-
-      if (participants.length >= 1) {
-        startBingoBtn.disabled = false;
-        startBingoBtn.classList.remove('opacity-50', 'pointer-events-none');
-      } else {
-        startBingoBtn.disabled = true;
-        startBingoBtn.classList.add('opacity-50', 'pointer-events-none');
-      }
-    }
-
-    addForm.addEventListener('submit', (e) => {
+    addParticipantForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      const name = nameInput.value.trim();
-      if (!name) {
-        showToast('なまえを いれてね！');
-        return;
-      }
+      ensureAudioContext();
+      const name = participantNameInput.value.trim();
+      if (!name) return;
       if (participants.length >= MAX_PARTICIPANTS) {
-        showToast(`最大 ${MAX_PARTICIPANTS} にんまで とうろくできるよ！`);
+        showToast('さいだい 20にん までだよ！');
         return;
       }
-      participants.push({ id: nextParticipantId++, name, isBingo: false, bingoOrder: null });
-      nameInput.value = '';
-      renderSetupParticipants();
-      nameInput.focus();
+      if (isParticipantRegistered(name)) {
+        showToast('その なまえは もう はいっているよ！');
+        return;
+      }
+      participants.push({ id: nextParticipantId++, name, reach: false, bingo: false, rank: null });
+      participantNameInput.value = '';
+      renderSetup();
+      participantList.scrollTop = participantList.scrollHeight;
     });
 
-    clearAllBtn.addEventListener('click', () => {
-      if (participants.length === 0) return;
-      showConfirm('さんかしゃを ぜんぶ けしますか？', () => {
-        participants = [];
-        renderSetupParticipants();
-      });
+    clearParticipantsBtn.addEventListener('click', () => {
+      participants = [];
+      renderSetup();
     });
 
     startBingoBtn.addEventListener('click', () => {
+      ensureAudioContext();
       if (participants.length === 0) {
-        showToast('1にんいじょう とうろくしてね！');
+        showToast('ひとり いじょう さんかしゃを えらんでね！');
         return;
       }
-      ensureAudioContext();
-      initGame();
       setupScreen.classList.add('hidden');
       gameScreen.classList.remove('hidden');
-      resizeConfetti();
+      resetGameBtn.classList.remove('hidden');
+      backToSetupBtn.classList.remove('hidden');
+      renderPlayers();
+      renderHistory();
     });
 
-    // ========================================================
-    // 画面2：ビンゴ抽選ロジック
-    // ========================================================
-    const leftParticipantsEl = document.getElementById('left-participants');
-    const rightParticipantsEl = document.getElementById('right-participants');
-    const historyContainer = document.getElementById('history-container');
-    const remainingBadge = document.getElementById('remaining-badge');
-    const toggleSortBtn = document.getElementById('toggle-sort-btn');
-    const resetGameBtn = document.getElementById('reset-game-btn');
-    const backToSetupBtn = document.getElementById('back-to-setup-btn');
-
-    const lotteryTapArea = document.getElementById('lottery-tap-area');
-    const bingoCage = document.getElementById('bingo-cage');
-    const currentBall = document.getElementById('current-ball');
-    const currentNumberText = document.getElementById('current-number-text');
-    const statusBadge = document.getElementById('status-badge');
-    const tapGuideText = document.getElementById('tap-guide-text');
-
-    function setGuideDefault() {
-      tapGuideText.innerHTML = '次の数字を出すには<br>画面の真ん中をタップ';
-      tapGuideText.classList.add('animate-pulse');
-    }
-
-    function initGame() {
-      stopRattleSound();
-      remainingNumbers = [];
-      for (let i = MIN_NUMBER; i <= MAX_NUMBER; i++) remainingNumbers.push(i);
-      drawnHistory = [];
-      isDrawing = false;
-      bingoCounter = 0;
-
+    // =========================================================================
+    // 画面2: プレイヤー・履歴レンダリング
+    // =========================================================================
+    function recalcBingoRanks() {
       participants.forEach(p => {
-        p.isBingo = false;
-        p.bingoOrder = null;
+        const idx = bingoOrder.indexOf(p.id);
+        if (idx !== -1) {
+          p.bingo = true;
+          p.rank = idx + 1;
+        } else {
+          p.bingo = false;
+          p.rank = null;
+        }
+      });
+    }
+
+    function createPlayerCard(p) {
+      const card = document.createElement('div');
+      card.role = 'button';
+      card.tabIndex = 0;
+
+      if (p.bingo) {
+        card.className = 'w-full h-full rounded-xl border-2 border-[#EC407A] bg-gradient-to-r from-[#FCE4EC] to-[#E1F5FE] shadow-md px-2 py-1 flex items-center justify-between gap-1 transition overflow-hidden cursor-pointer';
+      } else if (p.reach) {
+        card.className = 'w-full h-full rounded-xl border-2 border-[#FFB300] bg-gradient-to-r from-[#FFF8E1] to-[#FFE082] shadow-sm px-2 py-1 flex items-center justify-between gap-1 transition overflow-hidden cursor-pointer';
+      } else {
+        card.className = 'w-full h-full rounded-xl border-2 border-[#CFD8DC] bg-[#ECEFF1] text-[#78909C] px-2 py-1 flex items-center justify-between gap-1 opacity-85 transition overflow-hidden cursor-pointer';
+      }
+
+      // 左側: バッジ＋お名前（カード全体タップでリーチ切替）
+      const info = document.createElement('div');
+      info.className = 'flex-1 min-w-0 flex flex-col items-start justify-center';
+      if (p.bingo) {
+        info.innerHTML = `
+          <span class="bg-[#EC407A] text-white font-black text-[clamp(9px,1.2vh,11px)] px-2 py-0.5 rounded-full leading-none mb-0.5">
+            ${p.rank}い BINGO!
+          </span>
+          <span class="font-black text-[#01579B] text-[clamp(13px,2.2vh,22px)] leading-tight truncate max-w-full">
+            ${p.name}
+          </span>
+        `;
+      } else if (p.reach) {
+        info.innerHTML = `
+          <span class="bg-[#F57C00] text-white font-black text-[clamp(9px,1.2vh,11px)] px-2 py-0.5 rounded-full leading-none mb-0.5">
+            リーチ！
+          </span>
+          <span class="font-black text-[#E65100] text-[clamp(13px,2.2vh,22px)] leading-tight truncate max-w-full">
+            ${p.name}
+          </span>
+        `;
+      } else {
+        info.innerHTML = `
+          <span class="font-extrabold text-[#607D8B] text-[clamp(13px,2.2vh,22px)] leading-tight truncate max-w-full">
+            ${p.name}
+          </span>
+        `;
+      }
+
+      // 右側: 「B」ボタン（BINGO切替）
+      const bBtn = document.createElement('button');
+      bBtn.type = 'button';
+      bBtn.textContent = 'B';
+      bBtn.title = 'BINGO! を切り替える';
+      bBtn.className = p.bingo
+        ? 'shrink-0 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#EC407A] text-white font-black text-[clamp(12px,1.8vh,16px)] border-2 border-white shadow-sm active:scale-90 transition'
+        : 'shrink-0 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white hover:bg-[#FCE4EC] text-[#EC407A] font-black text-[clamp(12px,1.8vh,16px)] border-2 border-[#F48FB1] shadow-sm active:scale-90 transition';
+
+      // お名前タップ → リーチ切替（BINGO中は何もしない）
+      card.addEventListener('click', () => {
+        ensureAudioContext();
+        if (p.bingo) return;
+        p.reach = !p.reach;
+        if (p.reach) {
+          showToast(`✨ ${p.name} さん リーチ！ ✨`);
+        }
+        renderPlayers();
       });
 
-      currentBall.classList.add('hidden');
-      currentBall.classList.remove('animate-pop-out');
-      bingoCage.classList.remove('cage-spinning');
-      statusBadge.textContent = 'じゅんび ＯＫ！';
-      setGuideDefault();
-
-      renderGameParticipants();
-      renderHistory();
-      updateRemaining();
-    }
-
-    function updateRemaining() {
-      remainingBadge.textContent = `のこり ${remainingNumbers.length}こ`;
-    }
-
-    function recalculateBingoOrder() {
-      const winners = participants
-        .filter(p => p.isBingo)
-        .sort((a, b) => (a.bingoOrder || 999) - (b.bingoOrder || 999));
-      winners.forEach((p, idx) => {
-        p.bingoOrder = idx + 1;
+      // 「B」ボタンタップ → BINGO切替（順位を正確に管理）
+      bBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        ensureAudioContext();
+        const idx = bingoOrder.indexOf(p.id);
+        if (idx === -1) {
+          bingoOrder.push(p.id);
+          p.reach = false;
+          recalcBingoRanks();
+          playBingoFanfare();
+          launchConfetti();
+          showToast(`🎉 ${p.name} さん ${p.rank}い BINGO! 🎉`);
+        } else {
+          bingoOrder.splice(idx, 1);
+          recalcBingoRanks();
+        }
+        renderPlayers();
       });
-      bingoCounter = winners.length;
+
+      card.appendChild(info);
+      card.appendChild(bBtn);
+      return card;
     }
 
-    function renderGameParticipants() {
-      leftParticipantsEl.innerHTML = '';
-      rightParticipantsEl.innerHTML = '';
-
+    function renderPlayers() {
       const half = Math.ceil(participants.length / 2);
       const leftList = participants.slice(0, half);
       const rightList = participants.slice(half);
 
-      const useTwoColsLeft = leftList.length > 6;
-      const useTwoColsRight = rightList.length > 6;
+      const leftCols = leftList.length >= 7 ? 'grid-cols-2' : 'grid-cols-1';
+      const rightCols = rightList.length >= 7 ? 'grid-cols-2' : 'grid-cols-1';
 
-      leftParticipantsEl.className = `flex-1 min-h-0 grid gap-[0.65vh] content-start ${useTwoColsLeft ? 'grid-cols-2' : 'grid-cols-1'}`;
-      rightParticipantsEl.className = `flex-1 min-h-0 grid gap-[0.65vh] content-start ${useTwoColsRight ? 'grid-cols-2' : 'grid-cols-1'}`;
+      leftPlayersEl.className = `w-[24%] bg-white/75 backdrop-blur rounded-2xl border-2 border-[#B3E5FC] p-2 grid ${leftCols} gap-1.5 content-stretch overflow-hidden`;
+      rightPlayersEl.className = `w-[24%] bg-white/75 backdrop-blur rounded-2xl border-2 border-[#B3E5FC] p-2 grid ${rightCols} gap-1.5 content-stretch overflow-hidden`;
 
-      const createCard = (p, isCompact) => {
-        const card = document.createElement('button');
-        card.type = 'button';
-        card.className = `participant-card w-full rounded-2xl px-3 flex items-center justify-between gap-1.5 cursor-pointer text-left min-w-0 ${
-          isCompact ? 'py-[0.9vh]' : 'py-[1.1vh]'
-        } ${p.isBingo ? 'participant-bingo' : 'participant-gray'}`;
+      leftPlayersEl.innerHTML = '';
+      rightPlayersEl.innerHTML = '';
 
-        const nameWrap = document.createElement('span');
-        nameWrap.className = `font-extrabold truncate ${
-          isCompact ? 'text-[clamp(12px,1.9vh,18px)]' : 'text-[clamp(15px,2.5vh,24px)]'
-        }`;
-        nameWrap.textContent = p.name;
-
-        const badge = document.createElement('span');
-        if (p.isBingo) {
-          badge.className = 'text-[clamp(9px,1.3vh,12px)] font-black bg-[#EC407A] text-white px-2 py-0.5 rounded-full shadow-sm whitespace-nowrap flex-shrink-0';
-          badge.textContent = p.bingoOrder ? `${p.bingoOrder}い BINGO!` : 'BINGO!';
-        } else {
-          badge.className = 'text-[clamp(9px,1.2vh,11px)] font-bold bg-slate-200 text-slate-500 px-2 py-0.5 rounded-full whitespace-nowrap flex-shrink-0';
-          badge.textContent = 'まってね';
-        }
-
-        card.appendChild(nameWrap);
-        card.appendChild(badge);
-
-        card.addEventListener('click', () => {
-          p.isBingo = !p.isBingo;
-          if (p.isBingo) {
-            bingoCounter++;
-            p.bingoOrder = bingoCounter;
-            playBingoFanfare();
-            launchConfetti(48);
-          } else {
-            p.bingoOrder = null;
-            recalculateBingoOrder();
-          }
-          renderGameParticipants();
-        });
-
-        return card;
-      };
-
-      leftList.forEach(p => leftParticipantsEl.appendChild(createCard(p, useTwoColsLeft)));
-      rightList.forEach(p => rightParticipantsEl.appendChild(createCard(p, useTwoColsRight)));
-    }
-
-    function getHistoryBallSizeClass(count) {
-      if (count <= 16) return 'w-[4.4vh] h-[4.4vh] text-[clamp(12px,2vh,18px)]';
-      if (count <= 32) return 'w-[3.4vh] h-[3.4vh] text-[clamp(10px,1.6vh,14px)]';
-      if (count <= 56) return 'w-[2.9vh] h-[2.9vh] text-[clamp(9px,1.35vh,12px)]';
-      return 'w-[2.4vh] h-[2.4vh] text-[clamp(8px,1.15vh,11px)]';
+      leftList.forEach(p => leftPlayersEl.appendChild(createPlayerCard(p)));
+      rightList.forEach(p => rightPlayersEl.appendChild(createPlayerCard(p)));
     }
 
     function renderHistory() {
+      drawnCountEl.textContent = drawnNumbers.length;
+      remainingCountEl.textContent = MAX_NUMBER - drawnNumbers.length;
       historyContainer.innerHTML = '';
-      if (drawnHistory.length === 0) {
+
+      if (drawnNumbers.length === 0) {
         const empty = document.createElement('span');
-        empty.className = 'text-[clamp(12px,1.8vh,16px)] font-bold text-[#64B5F6] pl-2';
+        empty.className = 'text-[#90A4AE] font-bold text-[clamp(11px,1.5vh,14px)]';
         empty.textContent = 'まだ すうじは でていないよ';
         historyContainer.appendChild(empty);
         return;
       }
 
-      const listToShow = sortMode === 'asc'
-        ? [...drawnHistory].sort((a, b) => a - b)
-        : drawnHistory;
-      const latestNum = drawnHistory[drawnHistory.length - 1];
-      const sizeClass = getHistoryBallSizeClass(listToShow.length);
+      const list = sortMode === 'asc'
+        ? [...drawnNumbers].sort((a, b) => a - b)
+        : drawnNumbers;
 
-      listToShow.forEach((num) => {
+      // 玉数に応じて自動でコンパクト化
+      const count = drawnNumbers.length;
+      let sizeClass = 'w-8 h-8 text-sm';
+      if (count > 45) {
+        sizeClass = 'w-6 h-6 text-[11px]';
+      } else if (count > 24) {
+        sizeClass = 'w-7 h-7 text-xs';
+      }
+
+      const latest = drawnNumbers[drawnNumbers.length - 1];
+
+      list.forEach(num => {
         const ball = document.createElement('div');
-        const colorClass = historyBallColors[num % historyBallColors.length];
-        const isLatest = num === latestNum && sortMode === 'drawn';
-
-        ball.className = `flex-shrink-0 rounded-full border-2 flex items-center justify-center font-black shadow-sm leading-none ${sizeClass} ${colorClass} ${
-          isLatest ? 'ring-2 ring-pink-400 history-ball-new' : ''
-        }`;
+        const isLatest = num === latest;
+        ball.className = `${sizeClass} rounded-full flex items-center justify-center font-black leading-none border-2 shrink-0 bg-white text-[#01579B] border-[#4FC3F7] ${isLatest ? 'ring-2 ring-[#EC407A] border-[#EC407A] scale-110 text-[#C2185B]' : ''}`;
         ball.textContent = num;
         historyContainer.appendChild(ball);
       });
     }
 
-    toggleSortBtn.addEventListener('click', () => {
+    sortOrderBtn.addEventListener('click', () => {
       sortMode = sortMode === 'drawn' ? 'asc' : 'drawn';
-      toggleSortBtn.textContent = sortMode === 'drawn' ? 'でたじゅん' : 'ちいさいじゅん';
+      sortOrderBtn.textContent = sortMode === 'drawn' ? 'でたじゅん' : 'ちいさいじゅん';
       renderHistory();
     });
 
-    // 抽選実行
-    function startDraw() {
+    // =========================================================================
+    // 抽選ロジック
+    // =========================================================================
+    function drawNextNumber() {
       if (isDrawing) return;
-      if (remainingNumbers.length === 0) {
-        statusBadge.textContent = 'ぜんぶ でたよ！';
-        tapGuideText.innerHTML = 'おわり！<br>おつかれさまでした 🎉';
-        tapGuideText.classList.remove('animate-pulse');
-        showToast('99こ ぜんぶ でました！');
+      ensureAudioContext();
+
+      if (drawnNumbers.length >= MAX_NUMBER) {
+        showToast('75こ ぜんぶ でたよ！おつかれさま！');
+        statusMessageEl.textContent = 'ぜんぶ でました！';
         return;
       }
 
       isDrawing = true;
-      statusBadge.textContent = 'ガラガラ まわってるよ…！';
-      tapGuideText.classList.remove('animate-pulse');
-      tapGuideText.innerHTML = 'なにが でるかな…？ ✨';
+      statusMessageEl.textContent = 'ガラガラ… まわしているよ！';
+      bingoCageEl.classList.add('animate-cage-spin');
+      currentBallEl.classList.remove('animate-ball-pop');
+      currentNumberEl.style.color = '#01579B';
 
-      bingoCage.classList.add('cage-spinning');
-      currentBall.classList.remove('animate-pop-out');
-      currentBall.classList.add('hidden');
-
-      // ガラガラ抽選音スタート
-      startRattleSound();
-
-      setTimeout(() => {
-        currentBall.classList.remove('hidden');
-        let ticks = 0;
-        const maxTicks = 14;
-        const interval = setInterval(() => {
-          const fakeNum = Math.floor(Math.random() * MAX_NUMBER) + 1;
-          currentNumberText.textContent = fakeNum;
-          currentBall.style.background = ballGradients[ticks % ballGradients.length];
-          ticks++;
-          if (ticks >= maxTicks) {
-            clearInterval(interval);
-            finalizeDraw();
-          }
-        }, 68);
-      }, 450);
-    }
-
-    function finalizeDraw() {
-      stopRattleSound();
-      const randomIndex = Math.floor(Math.random() * remainingNumbers.length);
-      const picked = remainingNumbers.splice(randomIndex, 1)[0];
-      drawnHistory.push(picked);
-
-      bingoCage.classList.remove('cage-spinning');
-      currentNumberText.textContent = picked;
-      currentBall.style.background = ballGradients[picked % ballGradients.length];
-      currentBall.classList.remove('animate-pop-out');
-      void currentBall.offsetWidth;
-      currentBall.classList.add('animate-pop-out');
-
-      playPopSound();
-      renderHistory();
-      updateRemaining();
-
-      if (remainingNumbers.length === 0) {
-        statusBadge.textContent = 'ぜんぶ でたよ！';
-        tapGuideText.innerHTML = 'おわり！<br>おつかれさまでした 🎉';
-        launchConfetti(90);
-      } else {
-        statusBadge.textContent = `✨ ${picked} ばん がでたよ！ ✨`;
-        setGuideDefault();
+      const remaining = [];
+      for (let i = 1; i <= MAX_NUMBER; i++) {
+        if (!drawnNumbers.includes(i)) remaining.push(i);
       }
-      isDrawing = false;
+
+      let elapsed = 0;
+      const totalDuration = 1400;
+      const intervalMs = 75;
+
+      const spinTimer = setInterval(() => {
+        const randomPreview = Math.floor(Math.random() * MAX_NUMBER) + 1;
+        currentNumberEl.textContent = randomPreview;
+        playRattleSound();
+        elapsed += intervalMs;
+
+        if (elapsed >= totalDuration) {
+          clearInterval(spinTimer);
+          const picked = remaining[Math.floor(Math.random() * remaining.length)];
+          drawnNumbers.push(picked);
+
+          bingoCageEl.classList.remove('animate-cage-spin');
+          currentNumberEl.textContent = picked;
+          currentNumberEl.style.color = '#0277BD';
+
+          void currentBallEl.offsetWidth;
+          currentBallEl.classList.add('animate-ball-pop');
+
+          statusMessageEl.textContent = `✨ ${picked} ばん がでたよ！ ✨`;
+          playPopRevealSound();
+          setTimeout(() => speakNumber(picked), 220);
+          renderHistory();
+          isDrawing = false;
+        }
+      }, intervalMs);
     }
 
-    lotteryTapArea.addEventListener('click', startDraw);
+    machineTapArea.addEventListener('click', drawNextNumber);
 
+    // リセット＆設定画面へ戻る
     resetGameBtn.addEventListener('click', () => {
-      showConfirm('すうじと BINGOを リセットして さいしょから あそびますか？', () => {
-        initGame();
-        showToast('リセットしました！');
+      if (isDrawing) return;
+      drawnNumbers = [];
+      bingoOrder = [];
+      participants.forEach(p => {
+        p.reach = false;
+        p.bingo = false;
+        p.rank = null;
       });
+      currentNumberEl.textContent = '?';
+      currentNumberEl.style.color = '#01579B';
+      statusMessageEl.textContent = 'じゅんび OK！';
+      renderPlayers();
+      renderHistory();
+      showToast('ゲームを リセットしたよ！');
     });
 
     backToSetupBtn.addEventListener('click', () => {
-      showConfirm('さんかしゃ とうろくに もどりますか？（いまの きろくは リセットされます）', () => {
-        stopRattleSound();
-        gameScreen.classList.add('hidden');
-        setupScreen.classList.remove('hidden');
-        renderSetupParticipants();
-      });
+      if (isDrawing) return;
+      gameScreen.classList.add('hidden');
+      setupScreen.classList.remove('hidden');
+      resetGameBtn.classList.add('hidden');
+      backToSetupBtn.classList.add('hidden');
+      renderSetup();
+    });
+
+    soundToggleBtn.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      soundToggleBtn.textContent = soundEnabled ? '🔊 おと ON' : '🔇 おと OFF';
+      if (soundEnabled) ensureAudioContext();
     });
 
     // 初期描画
-    renderSetupParticipants();
-    updateSoundButtons();
+    renderSetup();
   </script>
 </body>
 </html>
