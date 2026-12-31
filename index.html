@@ -144,6 +144,9 @@
 
       <!-- 右側コントロールボタン -->
       <div class="flex items-center gap-2">
+        <button id="bgm-toggle-btn" class="bg-white hover:bg-[#FCE4EC] active:scale-95 transition border-2 border-[#F48FB1] text-[#C2185B] font-extrabold px-3 py-1 rounded-full text-[clamp(11px,1.6vh,14px)] shadow-sm">
+          🎵 BGM OFF
+        </button>
         <button id="sound-toggle-btn" class="bg-white hover:bg-[#E1F5FE] active:scale-95 transition border-2 border-[#81D4FA] text-[#0277BD] font-extrabold px-3 py-1 rounded-full text-[clamp(11px,1.6vh,14px)] shadow-sm">
           🔊 おと ON
         </button>
@@ -331,6 +334,9 @@
     let isDrawing = false;
     let sortMode = 'drawn'; // 'drawn' | 'asc'
     let soundEnabled = true;
+    let bgmEnabled = false;
+    let bgmTimer = null;
+    let bgmStep = 0;
 
     // Web Audio API
     let audioCtx = null;
@@ -338,6 +344,7 @@
     // DOM要素
     const setupScreen = document.getElementById('setup-screen');
     const gameScreen = document.getElementById('game-screen');
+    const bgmToggleBtn = document.getElementById('bgm-toggle-btn');
     const soundToggleBtn = document.getElementById('sound-toggle-btn');
     const resetGameBtn = document.getElementById('reset-game-btn');
     const backToSetupBtn = document.getElementById('back-to-setup-btn');
@@ -367,19 +374,112 @@
     const toastBox = document.getElementById('toast-box');
 
     // =========================================================================
-    // 音声読み上げ（Web Speech API）
+    // 音声読み上げ（Web Speech API・iPad Safariアンロック対応）
     // =========================================================================
+    let speechUnlocked = false;
+    function unlockSpeech() {
+      if (speechUnlocked || !('speechSynthesis' in window)) return;
+      try {
+        const silent = new SpeechSynthesisUtterance('');
+        silent.volume = 0;
+        window.speechSynthesis.speak(silent);
+        speechUnlocked = true;
+      } catch (e) {
+        // 無視
+      }
+    }
+
     function speakNumber(num) {
       if (!soundEnabled || !('speechSynthesis' in window)) return;
       try {
         window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(`${num}ばん！`);
         utter.lang = 'ja-JP';
-        utter.rate = 1.05;
+        utter.rate = 1.0;
         utter.pitch = 1.15;
+        utter.volume = 1.0;
+        const voices = window.speechSynthesis.getVoices();
+        const jaVoice = voices.find(v => v.lang && v.lang.startsWith('ja'));
+        if (jaVoice) utter.voice = jaVoice;
         window.speechSynthesis.speak(utter);
       } catch (e) {
         // 非対応環境では無視
+      }
+    }
+
+    // =========================================================================
+    // BGM（Web Audio API 明るいパーティ・ループBGM）
+    // =========================================================================
+    const BGM_MELODY = [
+      523.25, 0, 659.25, 783.99, 659.25, 0, 523.25, 0,
+      587.33, 0, 698.46, 880.00, 783.99, 0, 659.25, 0,
+      523.25, 659.25, 783.99, 1046.50, 880.00, 0, 783.99, 0,
+      698.46, 659.25, 587.33, 0, 523.25, 0, 0, 0
+    ];
+    const BGM_BASS = [
+      130.81, 0, 196.00, 0, 130.81, 0, 196.00, 0,
+      146.83, 0, 220.00, 0, 196.00, 0, 246.94, 0,
+      130.81, 0, 196.00, 0, 174.61, 0, 261.63, 0,
+      196.00, 0, 146.83, 0, 130.81, 0, 196.00, 0
+    ];
+
+    function playBgmStep() {
+      if (!bgmEnabled || !soundEnabled) return;
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const idx = bgmStep % BGM_MELODY.length;
+
+      // メロディ
+      const melFreq = BGM_MELODY[idx];
+      if (melFreq > 0) {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(melFreq, now);
+        gain.gain.setValueAtTime(0.055, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.18);
+      }
+
+      // ベース
+      const bassFreq = BGM_BASS[idx];
+      if (bassFreq > 0) {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(bassFreq, now);
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.19);
+      }
+
+      bgmStep++;
+    }
+
+    function startBgm() {
+      if (bgmTimer) return;
+      bgmEnabled = true;
+      bgmToggleBtn.textContent = '🎵 BGM ON';
+      bgmToggleBtn.classList.add('bg-[#FCE4EC]');
+      ensureAudioContext();
+      playBgmStep();
+      bgmTimer = setInterval(playBgmStep, 190);
+    }
+
+    function stopBgm() {
+      bgmEnabled = false;
+      bgmToggleBtn.textContent = '🎵 BGM OFF';
+      bgmToggleBtn.classList.remove('bg-[#FCE4EC]');
+      if (bgmTimer) {
+        clearInterval(bgmTimer);
+        bgmTimer = null;
       }
     }
 
@@ -646,25 +746,25 @@
       info.className = 'flex-1 min-w-0 flex flex-col items-start justify-center';
       if (p.bingo) {
         info.innerHTML = `
-          <span class="bg-[#EC407A] text-white font-black text-[clamp(9px,1.2vh,11px)] px-2 py-0.5 rounded-full leading-none mb-0.5">
+          <span class="bg-[#EC407A] text-white font-black text-[clamp(10px,1.4vh,12px)] px-2 py-0.5 rounded-full leading-none mb-0.5">
             ${p.rank}い BINGO!
           </span>
-          <span class="font-black text-[#01579B] text-[clamp(13px,2.2vh,22px)] leading-tight truncate max-w-full">
+          <span class="font-black text-[#01579B] text-[clamp(16px,2.8vh,28px)] leading-tight truncate max-w-full">
             ${p.name}
           </span>
         `;
       } else if (p.reach) {
         info.innerHTML = `
-          <span class="bg-[#F57C00] text-white font-black text-[clamp(9px,1.2vh,11px)] px-2 py-0.5 rounded-full leading-none mb-0.5">
+          <span class="bg-[#F57C00] text-white font-black text-[clamp(10px,1.4vh,12px)] px-2 py-0.5 rounded-full leading-none mb-0.5">
             リーチ！
           </span>
-          <span class="font-black text-[#E65100] text-[clamp(13px,2.2vh,22px)] leading-tight truncate max-w-full">
+          <span class="font-black text-[#E65100] text-[clamp(16px,2.8vh,28px)] leading-tight truncate max-w-full">
             ${p.name}
           </span>
         `;
       } else {
         info.innerHTML = `
-          <span class="font-extrabold text-[#607D8B] text-[clamp(13px,2.2vh,22px)] leading-tight truncate max-w-full">
+          <span class="font-extrabold text-[#607D8B] text-[clamp(16px,2.8vh,28px)] leading-tight truncate max-w-full">
             ${p.name}
           </span>
         `;
@@ -781,6 +881,7 @@
     function drawNextNumber() {
       if (isDrawing) return;
       ensureAudioContext();
+      unlockSpeech();
 
       if (drawnNumbers.length >= MAX_NUMBER) {
         showToast('75こ ぜんぶ でたよ！おつかれさま！');
@@ -862,7 +963,25 @@
     soundToggleBtn.addEventListener('click', () => {
       soundEnabled = !soundEnabled;
       soundToggleBtn.textContent = soundEnabled ? '🔊 おと ON' : '🔇 おと OFF';
-      if (soundEnabled) ensureAudioContext();
+      if (soundEnabled) {
+        ensureAudioContext();
+        unlockSpeech();
+      } else {
+        stopBgm();
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      }
+    });
+
+    bgmToggleBtn.addEventListener('click', () => {
+      if (!soundEnabled) {
+        showToast('「おと ON」に してから BGM を おしてね！');
+        return;
+      }
+      if (bgmEnabled) {
+        stopBgm();
+      } else {
+        startBgm();
+      }
     });
 
     // 初期描画
