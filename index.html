@@ -110,6 +110,15 @@
     .cute-scroll::-webkit-scrollbar-thumb:hover {
       background: #4FC3F7;
     }
+
+    /* 画面を右から左へデカデカと流れるマーキー演出（リーチ / BINGO） */
+    @keyframes marquee-fly {
+      0% { transform: translateX(100vw); }
+      100% { transform: translateX(-120%); }
+    }
+    .animate-marquee-fly {
+      animation: marquee-fly 4.2s linear forwards;
+    }
   </style>
 </head>
 <body class="flex items-center justify-center">
@@ -233,82 +242,85 @@
           </button>
         </div>
       </div>
+
+      <!-- バージョン表記（TOPページ右下） -->
+      <div class="absolute bottom-1.5 right-3 sm:right-5 z-20 pointer-events-none select-none">
+        <span class="bg-white/75 backdrop-blur text-[#0288D1] font-extrabold text-[11px] sm:text-xs px-2.5 py-0.5 rounded-full border border-[#B3E5FC] shadow-sm">
+          ver 1.0
+        </span>
+      </div>
     </main>
 
-    <!-- 画面2: ビンゴ抽選メイン（16:9最適化） -->
-    <main id="game-screen" class="hidden relative z-10 flex-1 flex flex-col p-2 sm:p-3 gap-2 overflow-hidden">
+    <!-- 画面2: ビンゴ抽選メイン（16:9 最適化） -->
+    <main id="game-screen" class="hidden relative z-10 flex-1 flex flex-col gap-2 p-2 sm:p-3 overflow-hidden min-h-0">
       <!-- 上部: 当選番号の履歴エリア -->
-      <section class="bg-white/85 backdrop-blur rounded-2xl border-2 border-[#B3E5FC] px-3 py-1.5 shrink-0 flex flex-col gap-1 min-h-[15%]">
-        <div class="flex items-center justify-between">
+      <section class="bg-white/85 backdrop-blur rounded-2xl border-2 border-[#B3E5FC] px-3 py-2 flex flex-col gap-1.5 shrink-0 max-h-[24%]">
+        <div class="flex items-center justify-between gap-2 shrink-0">
           <div class="flex items-center gap-2">
             <span class="font-black text-[#0277BD] text-[clamp(12px,1.8vh,16px)]">
-              📜 でた すうじ（<span id="drawn-count">0</span> / 75）
+              🎱 でた すうじ（<span id="drawn-count">0</span> / 75）
             </span>
-            <span class="bg-[#E1F5FE] text-[#0288D1] font-extrabold px-2 py-0.5 rounded-full text-[clamp(10px,1.4vh,12px)]">
+            <span class="bg-[#E1F5FE] text-[#0288D1] font-extrabold text-[clamp(10px,1.5vh,13px)] px-2.5 py-0.5 rounded-full border border-[#81D4FA]">
               のこり <span id="remaining-count">75</span> こ
             </span>
           </div>
-          <div class="flex items-center gap-1">
-            <button id="sort-order-btn" class="bg-[#E1F5FE] hover:bg-[#B3E5FC] text-[#0277BD] font-extrabold px-2.5 py-0.5 rounded-full text-[clamp(10px,1.4vh,12px)] border border-[#81D4FA] transition">
-              でたじゅん
-            </button>
-          </div>
+          <button id="sort-order-btn" class="bg-white hover:bg-[#E1F5FE] active:scale-95 transition border-2 border-[#81D4FA] text-[#0277BD] font-extrabold px-3 py-0.5 rounded-full text-[clamp(10px,1.5vh,13px)]">
+            でたじゅん
+          </button>
         </div>
-        <div id="history-container" class="flex flex-wrap items-center gap-1 overflow-hidden">
-          <span class="text-[#90A4AE] font-bold text-[clamp(11px,1.5vh,14px)]">まだ すうじは でていないよ</span>
+        <div id="history-container" class="flex flex-wrap items-center gap-1 overflow-y-auto cute-scroll min-h-[2rem]">
+          <!-- JSで履歴ボールを生成 -->
         </div>
       </section>
 
-      <!-- 下部メインエリア: 左サイド参加者 / 中央ビンゴマシーン / 右サイド参加者 -->
-      <div class="flex-1 min-h-0 flex gap-2 sm:gap-3 items-stretch">
+      <!-- 下部メイン: 左サイド参加者 | 中央ビンゴマシーン | 右サイド参加者 -->
+      <section class="flex-1 flex items-stretch gap-2 sm:gap-3 min-h-0 overflow-hidden">
         <!-- 左サイド参加者 -->
-        <aside id="left-players" class="w-[24%] bg-white/75 backdrop-blur rounded-2xl border-2 border-[#B3E5FC] p-2 grid gap-1.5 content-stretch overflow-hidden">
-          <!-- JS生成 -->
+        <aside id="left-players" class="w-[27%] bg-white/75 backdrop-blur rounded-2xl border-2 border-[#B3E5FC] p-2 grid grid-cols-1 gap-1.5 content-stretch overflow-hidden">
+          <!-- JSでカード生成 -->
         </aside>
 
-        <!-- 中央ビンゴマシーン -->
-        <section class="flex-1 flex flex-col items-center justify-center relative">
+        <!-- 中央: ビンゴマシーン -->
+        <div class="flex-1 flex flex-col items-center justify-between bg-white/60 backdrop-blur rounded-3xl border-2 border-[#B3E5FC] p-3 sm:p-4 overflow-hidden">
           <!-- ステータスメッセージ -->
-          <div id="status-message" class="mb-2 bg-white/90 px-5 py-1 rounded-full border-2 border-[#81D4FA] font-black text-[#0277BD] text-[clamp(13px,2.2vh,20px)] shadow-sm">
+          <div id="status-message" class="bg-white/90 text-[#0277BD] font-black px-5 py-1 rounded-full border-2 border-[#81D4FA] shadow-sm text-[clamp(14px,2.4vh,22px)] shrink-0">
             じゅんび OK！
           </div>
 
-          <!-- タップできる中央マシーンエリア -->
-          <div
-            id="machine-tap-area"
-            class="relative flex items-center justify-center cursor-pointer active:scale-95 transition-transform"
-            style="width: min(42vh, 30vw); height: min(42vh, 30vw);"
-          >
-            <!-- 外側のガラポンケージ装飾 -->
-            <div id="bingo-cage" class="absolute inset-0 rounded-full border-[10px] border-[#4FC3F7] bg-white/60 shadow-inner flex items-center justify-center">
-              <div class="absolute inset-2 rounded-full border-4 border-dashed border-[#81D4FA]"></div>
+          <!-- タップして抽選するマシーンエリア -->
+          <button id="machine-tap-area" type="button" class="flex-1 w-full flex items-center justify-center focus:outline-none group cursor-pointer my-1">
+            <div class="relative flex items-center justify-center">
+              <!-- 外側の回転するビンゴケージ -->
+              <div id="bingo-cage" class="w-[clamp(150px,36vh,300px)] h-[clamp(150px,36vh,300px)] rounded-full border-[10px] border-dashed border-[#4FC3F7] bg-white/70 shadow-inner flex items-center justify-center transition-transform group-hover:scale-105 group-active:scale-95">
+              </div>
+              <!-- 内側の大きなボール -->
+              <div id="current-ball" class="absolute w-[clamp(115px,28vh,230px)] h-[clamp(115px,28vh,230px)] rounded-full bg-gradient-to-br from-white via-[#E1F5FE] to-[#B3E5FC] border-[6px] border-[#0288D1] shadow-2xl flex items-center justify-center">
+                <span id="current-number" class="font-black text-[#01579B] text-[clamp(56px,14vh,120px)] leading-none tracking-tighter">
+                  ?
+                </span>
+              </div>
             </div>
+          </button>
 
-            <!-- 結果ボール -->
-            <div
-              id="current-ball"
-              class="relative z-10 w-[82%] h-[82%] rounded-full bg-gradient-to-br from-white via-[#E1F5FE] to-[#81D4FA] border-[6px] border-white shadow-xl flex flex-col items-center justify-center"
-            >
-              <!-- 数字 -->
-              <span id="current-number" class="font-black text-[#01579B] text-[clamp(52px,15vh,130px)] leading-none tracking-tight">
-                ?
-              </span>
-            </div>
-          </div>
-
-          <!-- 2行案内テキスト -->
-          <p class="mt-3 text-center font-black text-[#0277BD] text-[clamp(14px,2.4vh,22px)] leading-snug bg-white/75 px-5 py-1.5 rounded-2xl border-2 border-[#B3E5FC] shadow-sm">
+          <!-- 下方案内テキスト（2行改行） -->
+          <div class="bg-[#0288D1]/90 text-white font-extrabold px-6 py-2 rounded-2xl shadow-md text-center leading-tight text-[clamp(13px,2.1vh,19px)] border-2 border-white shrink-0">
             次の数字を出すには<br>
             画面の真ん中をタップ
-          </p>
-        </section>
+          </div>
+        </div>
 
         <!-- 右サイド参加者 -->
-        <aside id="right-players" class="w-[24%] bg-white/75 backdrop-blur rounded-2xl border-2 border-[#B3E5FC] p-2 grid gap-1.5 content-stretch overflow-hidden">
-          <!-- JS生成 -->
+        <aside id="right-players" class="w-[27%] bg-white/75 backdrop-blur rounded-2xl border-2 border-[#B3E5FC] p-2 grid grid-cols-1 gap-1.5 content-stretch overflow-hidden">
+          <!-- JSでカード生成 -->
         </aside>
-      </div>
+      </section>
     </main>
+  </div>
+
+  <!-- 画面を右から左へ流れる特大マーキー通知（リーチ / BINGO） -->
+  <div id="marquee-overlay" class="hidden fixed inset-x-0 top-1/2 -translate-y-1/2 z-50 pointer-events-none overflow-hidden py-4">
+    <div id="marquee-text" class="inline-block whitespace-nowrap font-black text-[clamp(44px,11vh,104px)] tracking-wider px-12 py-3 rounded-full border-[6px] border-white shadow-2xl">
+    </div>
   </div>
 
   <!-- トースト通知 -->
@@ -371,6 +383,8 @@
     const bingoCageEl = document.getElementById('bingo-cage');
     const currentBallEl = document.getElementById('current-ball');
     const currentNumberEl = document.getElementById('current-number');
+    const marqueeOverlay = document.getElementById('marquee-overlay');
+    const marqueeText = document.getElementById('marquee-text');
     const toastBox = document.getElementById('toast-box');
 
     // =========================================================================
@@ -389,11 +403,11 @@
       }
     }
 
-    function speakNumber(num) {
+    function speakText(text) {
       if (!soundEnabled || !('speechSynthesis' in window)) return;
       try {
         window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(`${num}ばん！`);
+        const utter = new SpeechSynthesisUtterance(text);
         utter.lang = 'ja-JP';
         utter.rate = 1.0;
         utter.pitch = 1.15;
@@ -405,6 +419,29 @@
       } catch (e) {
         // 非対応環境では無視
       }
+    }
+
+    function speakNumber(num) {
+      speakText(`${num}ばん！`);
+    }
+
+    function showMarqueeBanner(text, type) {
+      marqueeText.textContent = text;
+      if (type === 'bingo') {
+        marqueeText.className = 'inline-block whitespace-nowrap font-black text-[clamp(44px,11vh,104px)] tracking-wider px-12 py-3 rounded-full border-[6px] border-white shadow-2xl bg-gradient-to-r from-[#EC407A] via-[#F48FB1] to-[#4FC3F7] text-white';
+      } else {
+        marqueeText.className = 'inline-block whitespace-nowrap font-black text-[clamp(44px,11vh,104px)] tracking-wider px-12 py-3 rounded-full border-[6px] border-white shadow-2xl bg-gradient-to-r from-[#FFB300] via-[#FFD54F] to-[#FF9800] text-white';
+      }
+      marqueeOverlay.classList.remove('hidden');
+      marqueeText.classList.remove('animate-marquee-fly');
+      void marqueeText.offsetWidth;
+      marqueeText.classList.add('animate-marquee-fly');
+
+      clearTimeout(showMarqueeBanner._timer);
+      showMarqueeBanner._timer = setTimeout(() => {
+        marqueeOverlay.classList.add('hidden');
+        marqueeText.classList.remove('animate-marquee-fly');
+      }, 4300);
     }
 
     // =========================================================================
@@ -746,25 +783,25 @@
       info.className = 'flex-1 min-w-0 flex flex-col items-start justify-center';
       if (p.bingo) {
         info.innerHTML = `
-          <span class="bg-[#EC407A] text-white font-black text-[clamp(10px,1.4vh,12px)] px-2 py-0.5 rounded-full leading-none mb-0.5">
+          <span class="bg-[#EC407A] text-white font-black text-[clamp(11px,1.7vh,15px)] px-2.5 py-0.5 rounded-full leading-none mb-0.5">
             ${p.rank}い BINGO!
           </span>
-          <span class="font-black text-[#01579B] text-[clamp(16px,2.8vh,28px)] leading-tight truncate max-w-full">
+          <span class="font-black text-[#01579B] text-[clamp(22px,4.2vh,42px)] leading-none truncate max-w-full">
             ${p.name}
           </span>
         `;
       } else if (p.reach) {
         info.innerHTML = `
-          <span class="bg-[#F57C00] text-white font-black text-[clamp(10px,1.4vh,12px)] px-2 py-0.5 rounded-full leading-none mb-0.5">
+          <span class="bg-[#F57C00] text-white font-black text-[clamp(11px,1.7vh,15px)] px-2.5 py-0.5 rounded-full leading-none mb-0.5">
             リーチ！
           </span>
-          <span class="font-black text-[#E65100] text-[clamp(16px,2.8vh,28px)] leading-tight truncate max-w-full">
+          <span class="font-black text-[#E65100] text-[clamp(22px,4.2vh,42px)] leading-none truncate max-w-full">
             ${p.name}
           </span>
         `;
       } else {
         info.innerHTML = `
-          <span class="font-extrabold text-[#607D8B] text-[clamp(16px,2.8vh,28px)] leading-tight truncate max-w-full">
+          <span class="font-extrabold text-[#546E7A] text-[clamp(22px,4.2vh,42px)] leading-none truncate max-w-full">
             ${p.name}
           </span>
         `;
@@ -776,16 +813,18 @@
       bBtn.textContent = 'B';
       bBtn.title = 'BINGO! を切り替える';
       bBtn.className = p.bingo
-        ? 'shrink-0 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#EC407A] text-white font-black text-[clamp(12px,1.8vh,16px)] border-2 border-white shadow-sm active:scale-90 transition'
-        : 'shrink-0 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white hover:bg-[#FCE4EC] text-[#EC407A] font-black text-[clamp(12px,1.8vh,16px)] border-2 border-[#F48FB1] shadow-sm active:scale-90 transition';
+        ? 'shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#EC407A] text-white font-black text-[clamp(14px,2.2vh,18px)] border-2 border-white shadow-sm active:scale-90 transition'
+        : 'shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white hover:bg-[#FCE4EC] text-[#EC407A] font-black text-[clamp(14px,2.2vh,18px)] border-2 border-[#F48FB1] shadow-sm active:scale-90 transition';
 
       // お名前タップ → リーチ切替（BINGO中は何もしない）
       card.addEventListener('click', () => {
         ensureAudioContext();
+        unlockSpeech();
         if (p.bingo) return;
         p.reach = !p.reach;
         if (p.reach) {
-          showToast(`✨ ${p.name} さん リーチ！ ✨`);
+          showMarqueeBanner(`✨ ${p.name} さん リーチ！ ✨`, 'reach');
+          speakText(`${p.name}さん、リーチ！`);
         }
         renderPlayers();
       });
@@ -794,6 +833,7 @@
       bBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         ensureAudioContext();
+        unlockSpeech();
         const idx = bingoOrder.indexOf(p.id);
         if (idx === -1) {
           bingoOrder.push(p.id);
@@ -801,7 +841,8 @@
           recalcBingoRanks();
           playBingoFanfare();
           launchConfetti();
-          showToast(`🎉 ${p.name} さん ${p.rank}い BINGO! 🎉`);
+          showMarqueeBanner(`🎉 ${p.name} さん ${p.rank}い BINGO! 🎉`, 'bingo');
+          speakText(`${p.name}さん、${p.rank}い、ビンゴ！おめでとう！`);
         } else {
           bingoOrder.splice(idx, 1);
           recalcBingoRanks();
@@ -822,8 +863,8 @@
       const leftCols = leftList.length >= 7 ? 'grid-cols-2' : 'grid-cols-1';
       const rightCols = rightList.length >= 7 ? 'grid-cols-2' : 'grid-cols-1';
 
-      leftPlayersEl.className = `w-[24%] bg-white/75 backdrop-blur rounded-2xl border-2 border-[#B3E5FC] p-2 grid ${leftCols} gap-1.5 content-stretch overflow-hidden`;
-      rightPlayersEl.className = `w-[24%] bg-white/75 backdrop-blur rounded-2xl border-2 border-[#B3E5FC] p-2 grid ${rightCols} gap-1.5 content-stretch overflow-hidden`;
+      leftPlayersEl.className = `w-[27%] bg-white/75 backdrop-blur rounded-2xl border-2 border-[#B3E5FC] p-2 grid ${leftCols} gap-1.5 content-stretch overflow-hidden`;
+      rightPlayersEl.className = `w-[27%] bg-white/75 backdrop-blur rounded-2xl border-2 border-[#B3E5FC] p-2 grid ${rightCols} gap-1.5 content-stretch overflow-hidden`;
 
       leftPlayersEl.innerHTML = '';
       rightPlayersEl.innerHTML = '';
