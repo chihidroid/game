@@ -783,25 +783,25 @@
       info.className = 'flex-1 min-w-0 flex flex-col items-start justify-center';
       if (p.bingo) {
         info.innerHTML = `
-          <span class="bg-[#EC407A] text-white font-black text-[clamp(11px,1.7vh,15px)] px-2.5 py-0.5 rounded-full leading-none mb-0.5">
+          <span class="bg-[#EC407A] text-white font-black text-[clamp(11px,1.7vh,15px)] px-2.5 py-0.5 rounded-full leading-none mb-0.5 shrink-0">
             ${p.rank}い BINGO!
           </span>
-          <span class="font-black text-[#01579B] text-[clamp(22px,4.2vh,42px)] leading-none truncate max-w-full">
+          <span class="player-name font-black text-[#01579B] text-[clamp(22px,4.2vh,42px)] leading-none whitespace-nowrap">
             ${p.name}
           </span>
         `;
       } else if (p.reach) {
         info.innerHTML = `
-          <span class="bg-[#F57C00] text-white font-black text-[clamp(11px,1.7vh,15px)] px-2.5 py-0.5 rounded-full leading-none mb-0.5">
+          <span class="bg-[#F57C00] text-white font-black text-[clamp(11px,1.7vh,15px)] px-2.5 py-0.5 rounded-full leading-none mb-0.5 shrink-0">
             リーチ！
           </span>
-          <span class="font-black text-[#E65100] text-[clamp(22px,4.2vh,42px)] leading-none truncate max-w-full">
+          <span class="player-name font-black text-[#E65100] text-[clamp(22px,4.2vh,42px)] leading-none whitespace-nowrap">
             ${p.name}
           </span>
         `;
       } else {
         info.innerHTML = `
-          <span class="font-extrabold text-[#546E7A] text-[clamp(22px,4.2vh,42px)] leading-none truncate max-w-full">
+          <span class="player-name font-extrabold text-[#546E7A] text-[clamp(22px,4.2vh,42px)] leading-none whitespace-nowrap">
             ${p.name}
           </span>
         `;
@@ -855,6 +855,28 @@
       return card;
     }
 
+    function fitPlayerNames() {
+      const nameEls = document.querySelectorAll('#left-players .player-name, #right-players .player-name');
+      nameEls.forEach(el => {
+        // いったんリセットしてCSSの最大サイズを取得
+        el.style.fontSize = '';
+        const parent = el.parentElement;
+        if (!parent || parent.clientWidth === 0) return;
+
+        let fontSize = parseFloat(window.getComputedStyle(el).fontSize);
+        const minFontSize = 11;
+        const maxWidth = parent.clientWidth - 2;
+        const card = parent.parentElement;
+        const maxHeight = card ? Math.max(18, card.clientHeight - 10) : 999;
+
+        // 横幅またはカード高さをはみ出す場合は1pxずつ自動縮小
+        while (fontSize > minFontSize && (el.scrollWidth > maxWidth || parent.scrollHeight > maxHeight)) {
+          fontSize -= 1;
+          el.style.fontSize = `${fontSize}px`;
+        }
+      });
+    }
+
     function renderPlayers() {
       const half = Math.ceil(participants.length / 2);
       const leftList = participants.slice(0, half);
@@ -871,6 +893,9 @@
 
       leftList.forEach(p => leftPlayersEl.appendChild(createPlayerCard(p)));
       rightList.forEach(p => rightPlayersEl.appendChild(createPlayerCard(p)));
+
+      // レイアウト確定後にはみ出しを自動調整
+      requestAnimationFrame(fitPlayerNames);
     }
 
     function renderHistory() {
@@ -965,7 +990,7 @@
 
           statusMessageEl.textContent = `✨ ${picked} ばん がでたよ！ ✨`;
           playPopRevealSound();
-          setTimeout(() => speakNumber(picked), 220);
+          speakNumber(picked);
           renderHistory();
           isDrawing = false;
         }
@@ -974,11 +999,24 @@
 
     machineTapArea.addEventListener('click', drawNextNumber);
 
-    // リセット＆設定画面へ戻る
+    // =========================================================================
+    // ヘッダー操作ボタン
+    // =========================================================================
+    soundToggleBtn.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      soundToggleBtn.textContent = soundEnabled ? '🔊 おと ON' : '🔇 おと OFF';
+      if (!soundEnabled && bgmEnabled) {
+        stopBgm();
+      }
+      if (!soundEnabled && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    });
+
     resetGameBtn.addEventListener('click', () => {
-      if (isDrawing) return;
       drawnNumbers = [];
       bingoOrder = [];
+      isDrawing = false;
       participants.forEach(p => {
         p.reach = false;
         p.bingo = false;
@@ -987,13 +1025,14 @@
       currentNumberEl.textContent = '?';
       currentNumberEl.style.color = '#01579B';
       statusMessageEl.textContent = 'じゅんび OK！';
-      renderPlayers();
+      bingoCageEl.classList.remove('animate-cage-spin');
+      currentBallEl.classList.remove('animate-ball-pop');
       renderHistory();
-      showToast('ゲームを リセットしたよ！');
+      renderPlayers();
+      showToast('リセットしたよ！');
     });
 
     backToSetupBtn.addEventListener('click', () => {
-      if (isDrawing) return;
       gameScreen.classList.add('hidden');
       setupScreen.classList.remove('hidden');
       resetGameBtn.classList.add('hidden');
@@ -1001,15 +1040,9 @@
       renderSetup();
     });
 
-    soundToggleBtn.addEventListener('click', () => {
-      soundEnabled = !soundEnabled;
-      soundToggleBtn.textContent = soundEnabled ? '🔊 おと ON' : '🔇 おと OFF';
-      if (soundEnabled) {
-        ensureAudioContext();
-        unlockSpeech();
-      } else {
-        stopBgm();
-        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    window.addEventListener('resize', () => {
+      if (!gameScreen.classList.contains('hidden')) {
+        fitPlayerNames();
       }
     });
 
