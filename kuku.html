@@ -1,263 +1,592 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>かけ算くく道場</title>
-<style>
-  body{font-family:sans-serif;background:#eef6ff;margin:0;padding:20px;color:#222;}
-  .card{position:relative;max-width:480px;margin:0 auto;background:#fff;border-radius:14px;padding:20px 20px 38px;box-shadow:0 6px 20px rgba(0,0,0,0.08);}
-  .tabs{display:flex;gap:8px;margin-bottom:16px;}
-  .tab{flex:1;padding:10px;border:none;border-radius:8px;background:#e2e8f0;color:#475569;font-weight:bold;cursor:pointer;font-size:14px;}
-  .tab.active{background:#2563eb;color:#fff;}
-  .pin-wrap{display:flex;gap:8px;align-items:center;margin-top:8px;}
-  .pin-wrap input{margin-top:0;flex:1;}
-  .eye-btn{padding:12px 14px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;color:#334155;font-size:13px;font-weight:bold;cursor:pointer;white-space:nowrap;}
-  input,button.action{width:100%;padding:12px;margin-top:8px;border-radius:8px;font-size:16px;box-sizing:border-box;}
-  input{border:1px solid #cbd5e1;}
-  button.action{background:#2563eb;color:#fff;border:none;cursor:pointer;font-weight:bold;margin-top:12px;}
-  button.secondary{background:#e2e8f0;color:#1e293b;border:none;border-radius:8px;padding:12px;font-size:16px;font-weight:bold;cursor:pointer;width:100%;margin-top:10px;}
-  .hint{font-size:12px;color:#64748b;margin-top:4px;}
-  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px;}
-  .status{display:flex;justify-content:space-between;background:#f1f5f9;padding:10px 12px;border-radius:8px;font-size:14px;}
-  .banner{background:#fef9c3;border:1px solid #facc15;padding:10px;border-radius:8px;margin:12px 0;display:none;text-align:center;font-weight:bold;}
-  .q{font-size:36px;text-align:center;margin:20px 0;font-weight:bold;}
-  .msg{min-height:24px;text-align:center;margin-top:12px;font-weight:bold;font-size:13px;word-break:break-all;}
-  .err{color:#dc2626;}
-  .ok{color:#16a34a;}
-  .ver{position:absolute;right:14px;bottom:10px;font-size:11px;color:#94a3b8;}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>きらきら★九九マスター - 60秒連続アタック</title>
+
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="九九マスター">
+  <meta name="theme-color" content="#FF70A6">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800;900&family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            rounded: ["'M PLUS Rounded 1c'", "sans-serif"],
+            fredoka: ["'Fredoka'", "sans-serif"],
+          },
+          boxShadow: {
+            pop: '0 6px 0px 0px rgba(0, 0, 0, 0.1)',
+            'pop-pink': '0 6px 0px 0px #E0528B',
+            'pop-green': '0 6px 0px 0px #04A67C',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    html, body {
+      margin: 0; padding: 0; overflow-x: hidden;
+      overscroll-behavior: none; touch-action: pan-y;
+      user-select: none; -webkit-user-select: none;
+      font-family: 'M PLUS Rounded 1c', sans-serif;
+    }
+    button, input { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    .pop-btn { transition: transform 0.05s ease, box-shadow 0.05s ease; }
+    .pop-btn:active { transform: translateY(4px); box-shadow: 0 2px 0px 0px rgba(0,0,0,0.12) !important; }
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    .animate-shake { animation: shake 0.25s ease-in-out; }
+    @keyframes popIn {
+      0% { transform: scale(0.5); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop-in { animation: popIn 0.2s ease-out forwards; }
+  </style>
 </head>
-<body>
-<div class="card">
-  <div id="authView">
-    <h2 style="margin-top:0;text-align:center;">かけ算くく道場</h2>
-    <div class="tabs">
-      <button id="tabLogin" class="tab active" type="button">ログイン</button>
-      <button id="tabRegister" class="tab" type="button">はじめての人</button>
+<body class="bg-[#FFF8F0] min-h-screen text-[#4A4453] flex flex-col justify-between">
+
+  <header class="w-full max-w-3xl mx-auto px-4 pt-3 pb-1 flex items-center justify-between">
+    <div class="flex items-center gap-2">
+      <div class="text-3xl">🐣</div>
+      <h1 class="text-lg md:text-xl font-black tracking-wider text-[#FF70A6]">きらきら★九九マスター</h1>
+    </div>
+    <div class="flex items-center gap-2">
+      <button id="rankingTopBtn" type="button" onclick="openRankingModal()" class="bg-white border-2 border-amber-200 px-3 py-1 rounded-full text-xs font-bold text-amber-700 shadow-sm">
+        🏆 ランキング
+      </button>
+      <button id="soundToggleBtn" type="button" onclick="toggleSound()" class="bg-white border-2 border-pink-200 px-3 py-1 rounded-full text-xs font-bold text-gray-600 shadow-sm">
+        <span id="soundIcon">🔊</span> <span id="soundText">おとON</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="w-full max-w-3xl mx-auto px-4 py-2 flex-1 flex flex-col justify-center">
+
+    <!-- 1. 認証画面 -->
+    <div id="authScreen" class="w-full max-w-md mx-auto bg-white rounded-3xl p-6 border-4 border-pink-200 shadow-xl">
+      <div class="text-center mb-4">
+        <div class="text-5xl mb-1">🐣</div>
+        <h2 class="text-2xl font-black text-[#5A4E65]">60秒れんぞくアタック</h2>
+        <p class="text-xs text-gray-400 font-bold mt-1">メールアドレス不要・4けたPINでログイン</p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 mb-4">
+        <button id="tabLogin" type="button" onclick="switchAuthTab('login')" class="py-2 rounded-xl font-black text-sm bg-[#FF70A6] text-white">ログイン</button>
+        <button id="tabRegister" type="button" onclick="switchAuthTab('register')" class="py-2 rounded-xl font-black text-sm bg-gray-100 text-gray-500">はじめての人</button>
+      </div>
+
+      <div id="loginForm" class="space-y-3">
+        <input id="loginId" placeholder="ログインID（例: sae）" class="w-full px-4 py-3 rounded-2xl border-2 border-pink-200 text-base">
+        <div class="flex gap-2">
+          <input id="loginPin" type="password" inputmode="numeric" maxlength="4" placeholder="4けたのPIN" class="flex-1 px-4 py-3 rounded-2xl border-2 border-pink-200 text-base">
+          <button type="button" onclick="togglePin('loginPin', this)" class="px-3 rounded-2xl border-2 border-pink-200 bg-pink-50 text-xs font-black text-pink-600">表示</button>
+        </div>
+        <button type="button" onclick="doLogin()" class="pop-btn w-full py-3.5 bg-[#FF70A6] text-white font-black text-lg rounded-2xl shadow-pop-pink">ログイン！</button>
+        <div id="loginMsg" class="text-center text-xs font-bold min-h-[20px] break-all"></div>
+      </div>
+
+      <div id="registerForm" class="space-y-3 hidden">
+        <input id="regName" placeholder="ニックネーム（例: はると）" class="w-full px-4 py-3 rounded-2xl border-2 border-pink-200 text-base">
+        <input id="regId" placeholder="つくりたいID（英小文字・数字 3〜16文字）" class="w-full px-4 py-3 rounded-2xl border-2 border-pink-200 text-base">
+        <div class="flex gap-2">
+          <input id="regPin" type="password" inputmode="numeric" maxlength="4" placeholder="4けたのPIN" class="flex-1 px-4 py-3 rounded-2xl border-2 border-pink-200 text-base">
+          <button type="button" onclick="togglePin('regPin', this)" class="px-3 rounded-2xl border-2 border-pink-200 bg-pink-50 text-xs font-black text-pink-600">表示</button>
+        </div>
+        <button type="button" onclick="doRegister()" class="pop-btn w-full py-3.5 bg-[#06D6A0] text-white font-black text-lg rounded-2xl shadow-pop-green">IDをつくる！</button>
+        <div id="regMsg" class="text-center text-xs font-bold min-h-[20px] break-all"></div>
+      </div>
     </div>
 
-    <div id="loginPanel">
-      <input id="loginId" placeholder="ログインID（例: sae）">
-      <div class="pin-wrap">
-        <input id="pinCode" type="password" inputmode="numeric" maxlength="4" placeholder="4けたの暗証番号（PIN）">
-        <button id="toggleLoginPin" class="eye-btn" type="button">表示</button>
+    <!-- 2. スタート画面 -->
+    <div id="startScreen" class="w-full max-w-lg mx-auto bg-white rounded-3xl p-5 md:p-6 border-4 border-pink-200 shadow-xl hidden">
+      <div class="flex items-center justify-between bg-pink-50 border-2 border-pink-200 rounded-2xl px-4 py-2.5 mb-4">
+        <div>
+          <div id="userGreeting" class="font-black text-sm text-[#5A4E65]">- さん</div>
+          <div id="userStatsLine" class="text-[11px] font-bold text-pink-500">連続: 0日 / 自己ベスト: 0れんぞく / 累計: 0pt</div>
+        </div>
+        <button type="button" onclick="doLogout()" class="text-xs font-bold text-gray-500 underline">きりかえ</button>
       </div>
-      <button id="loginBtn" class="action" type="button">ログイン</button>
-      <div id="loginMsg" class="msg"></div>
+
+      <div class="bg-[#FFF5F8] border-2 border-pink-200 rounded-2xl p-3.5 mb-4">
+        <div class="flex justify-between items-center mb-2">
+          <span class="text-xs font-black text-pink-500">★ 出題する段</span>
+          <div class="flex gap-1.5 text-xs">
+            <button type="button" onclick="selectDanPreset('2-5')" class="bg-white border border-pink-300 text-pink-600 font-bold px-2 py-1 rounded-lg">2〜5</button>
+            <button type="button" onclick="selectDanPreset('all')" class="bg-pink-400 text-white font-bold px-2 py-1 rounded-lg">ぜんぶ</button>
+          </div>
+        </div>
+        <div id="danCheckboxContainer" class="grid grid-cols-3 sm:grid-cols-5 gap-2"></div>
+        <p id="danWarning" class="text-red-500 text-xs font-bold mt-2 hidden">※ 1つ以上えらんでね</p>
+      </div>
+
+      <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3 mb-4 text-xs text-amber-800 font-bold">
+        ⏱ 60秒で何問れんぞく正解できるか勝負！まちがえると連続は0にもどるよ。
+      </div>
+
+      <button type="button" onclick="startAttack()" class="pop-btn w-full py-4 bg-[#FF70A6] text-white text-xl font-black rounded-2xl shadow-pop-pink">
+        60秒アタック すたーと！🚀
+      </button>
     </div>
 
-    <div id="registerPanel" style="display:none;">
-      <input id="regName" placeholder="ニックネーム（例: はると）">
-      <input id="regId" placeholder="つくりたいID（例: haruto）">
-      <div class="hint">※ 半角の英小文字・数字のみ（3〜16文字）</div>
-      <div class="pin-wrap">
-        <input id="regPin" type="password" inputmode="numeric" maxlength="4" placeholder="4けたの数字（PIN）">
-        <button id="toggleRegPin" class="eye-btn" type="button">表示</button>
+    <!-- 3. クイズ画面（上部60秒ゲージ＋連続カウント） -->
+    <div id="quizScreen" class="w-full hidden">
+      <!-- 画面上部 60秒減少ゲージ -->
+      <div class="mb-3 bg-white rounded-2xl p-3 border-2 border-pink-200 shadow-sm">
+        <div class="flex items-center justify-between text-xs md:text-sm font-black mb-1.5">
+          <div class="flex items-center gap-3">
+            <span id="timeLeftText" class="text-lg md:text-xl font-fredoka text-emerald-600">60.0秒</span>
+            <span class="bg-pink-100 text-[#FF70A6] px-2.5 py-0.5 rounded-full">いま連続: <strong id="currentStreakText">0</strong>問</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="text-gray-500">ベスト: <strong id="bestStreakLive">0</strong></span>
+            <button type="button" onclick="finishAttack(true)" class="text-xs text-gray-400 underline">やめる</button>
+          </div>
+        </div>
+        <div class="w-full h-4 bg-gray-100 rounded-full overflow-hidden border border-gray-200">
+          <div id="timeGaugeBar" class="h-full w-full bg-[#06D6A0] transition-colors duration-200" style="width: 100%;"></div>
+        </div>
       </div>
-      <div class="hint">※ 忘れないようにメモしておこう</div>
-      <button id="regBtn" class="action" type="button">IDをつくる</button>
-      <div id="regMsg" class="msg"></div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-stretch relative">
+        <div id="questionBox" class="md:col-span-6 bg-white rounded-3xl p-5 border-4 border-pink-200 shadow-xl flex flex-col justify-between items-center text-center relative min-h-[220px]">
+          <div id="cheerBubble" class="bg-amber-100 text-amber-800 text-xs font-black px-3 py-1 rounded-full border border-amber-300">
+            れんぞく記録をのばせピヨ！✨
+          </div>
+
+          <div class="my-4 flex items-center justify-center gap-3 text-5xl md:text-6xl font-black font-fredoka text-[#5A4E65]">
+            <span id="num1" class="text-[#FF70A6]">7</span>
+            <span class="text-gray-300 text-4xl">×</span>
+            <span id="num2" class="text-[#4CC9F0]">8</span>
+            <span class="text-gray-300 text-4xl">=</span>
+          </div>
+
+          <div id="answerDisplay" class="w-40 h-14 bg-[#FFF9FB] border-4 border-dashed border-pink-300 rounded-2xl flex items-center justify-center text-3xl font-black font-fredoka text-[#FF70A6]">
+            <span class="animate-pulse text-pink-300 text-2xl">|</span>
+          </div>
+
+          <div id="feedbackOverlay" class="absolute inset-0 bg-white/95 flex flex-col items-center justify-center z-20 hidden rounded-3xl">
+            <div class="animate-pop-in text-center">
+              <div id="feedbackIcon" class="text-6xl">⭕️</div>
+              <div id="feedbackText" class="text-2xl font-black text-pink-500 mt-1">せいかい！</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="md:col-span-6 bg-white rounded-3xl p-4 border-4 border-pink-200 shadow-xl flex flex-col justify-between">
+          <div class="grid grid-cols-3 gap-2 mb-2.5">
+            <button type="button" onclick="handleNumInput('1')" class="pop-btn py-3 bg-[#FFF8FA] border-2 border-pink-200 text-2xl font-black font-fredoka rounded-2xl shadow-pop">1</button>
+            <button type="button" onclick="handleNumInput('2')" class="pop-btn py-3 bg-[#FFF8FA] border-2 border-pink-200 text-2xl font-black font-fredoka rounded-2xl shadow-pop">2</button>
+            <button type="button" onclick="handleNumInput('3')" class="pop-btn py-3 bg-[#FFF8FA] border-2 border-pink-200 text-2xl font-black font-fredoka rounded-2xl shadow-pop">3</button>
+            <button type="button" onclick="handleNumInput('4')" class="pop-btn py-3 bg-[#FFF8FA] border-2 border-pink-200 text-2xl font-black font-fredoka rounded-2xl shadow-pop">4</button>
+            <button type="button" onclick="handleNumInput('5')" class="pop-btn py-3 bg-[#FFF8FA] border-2 border-pink-200 text-2xl font-black font-fredoka rounded-2xl shadow-pop">5</button>
+            <button type="button" onclick="handleNumInput('6')" class="pop-btn py-3 bg-[#FFF8FA] border-2 border-pink-200 text-2xl font-black font-fredoka rounded-2xl shadow-pop">6</button>
+            <button type="button" onclick="handleNumInput('7')" class="pop-btn py-3 bg-[#FFF8FA] border-2 border-pink-200 text-2xl font-black font-fredoka rounded-2xl shadow-pop">7</button>
+            <button type="button" onclick="handleNumInput('8')" class="pop-btn py-3 bg-[#FFF8FA] border-2 border-pink-200 text-2xl font-black font-fredoka rounded-2xl shadow-pop">8</button>
+            <button type="button" onclick="handleNumInput('9')" class="pop-btn py-3 bg-[#FFF8FA] border-2 border-pink-200 text-2xl font-black font-fredoka rounded-2xl shadow-pop">9</button>
+            <button type="button" onclick="handleNumClear()" class="pop-btn py-3 bg-gray-100 border-2 border-gray-200 text-xs font-black rounded-2xl shadow-pop">消去</button>
+            <button type="button" onclick="handleNumInput('0')" class="pop-btn py-3 bg-[#FFF8FA] border-2 border-pink-200 text-2xl font-black font-fredoka rounded-2xl shadow-pop">0</button>
+            <button type="button" onclick="handleNumBackspace()" class="pop-btn py-3 bg-amber-50 border-2 border-amber-200 text-lg font-black rounded-2xl shadow-pop">⌫</button>
+          </div>
+          <button type="button" onclick="submitAnswer()" class="pop-btn w-full py-3.5 bg-[#06D6A0] text-white text-xl font-black rounded-2xl shadow-pop-green">
+            こたえる！✨
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. 結果画面 -->
+    <div id="resultScreen" class="w-full max-w-lg mx-auto bg-white rounded-3xl p-6 border-4 border-pink-200 shadow-xl hidden text-center">
+      <div class="text-6xl mb-1">🏆🐣</div>
+      <div class="text-xs font-black text-pink-500">60秒アタック けっか</div>
+      <div class="text-5xl font-black font-fredoka text-[#FF70A6] my-1"><span id="resMaxStreak">0</span> れんぞく</div>
+      <div id="resSummary" class="text-xs font-bold text-gray-500 mb-3">正解: 0問 / 獲得: +0pt</div>
+      <div id="syncStatus" class="text-xs font-bold text-emerald-600 mb-4">きろく保存中...</div>
+
+      <div class="flex gap-2">
+        <button type="button" onclick="showStartScreen()" class="pop-btn flex-1 py-3.5 bg-[#FF70A6] text-white font-black rounded-2xl shadow-pop-pink">もういちど！</button>
+        <button type="button" onclick="openRankingModal()" class="pop-btn flex-1 py-3.5 bg-amber-400 text-white font-black rounded-2xl shadow-pop">ランキングを見る</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ランキングモーダル -->
+  <div id="rankingModal" class="fixed inset-0 bg-black/40 hidden items-center justify-center p-4 z-50">
+    <div class="w-full max-w-md bg-white rounded-3xl p-5 border-4 border-amber-200 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-black text-amber-700">🏆 いとこランキング</h3>
+        <button type="button" onclick="closeRankingModal()" class="text-sm font-bold text-gray-400">✕</button>
+      </div>
+      <div id="rankingList" class="space-y-2 max-h-80 overflow-y-auto text-sm">
+        <div class="text-center text-gray-400 py-6">よみこみ中...</div>
+      </div>
     </div>
   </div>
 
-  <div id="appView" style="display:none;">
-    <div class="status">
-      <span id="userLabel">-</span>
-      <span id="streakLabel">連続: 0日</span>
-      <span id="pointsLabel">pt: 0</span>
-    </div>
-    <div id="bonusBanner" class="banner"></div>
-    <div id="questionText" class="q">2 x 3 = ?</div>
-    <div id="choices" class="grid"></div>
-    <div id="quizMsg" class="msg"></div>
-    <button id="nextBtn" class="secondary" type="button">次の問題</button>
-  </div>
+  <footer class="w-full text-center py-2 text-[11px] text-pink-300 font-bold">
+    きらきら★九九マスター v2027.01.02-7 🐣
+  </footer>
 
-  <div class="ver">v2027.01.02-6</div>
-</div>
+  <script>
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbx0eTJ808t4T9JSD3LcFwH8wuYoLBHKlkl_CYwoXh5Iy0eMXrdoTkoPGuJAtQjtRKWd/exec";
+    const APP_ID = "kuku_attack_v1";
+    const DURATION_MS = 60000;
 
-<script>
-const GAS_URL="https://script.google.com/macros/s/AKfycbx0eTJ808t4T9JSD3LcFwH8wuYoLBHKlkl_CYwoXh5Iy0eMXrdoTkoPGuJAtQjtRKWd/exec";
-const APP_ID="kuku_trial_v1";
+    let currentUser = null;
+    let selectedDans = [2, 3, 4, 5];
+    let currentQ = null;
+    let answerInput = "";
+    let currentStreak = 0;
+    let maxStreak = 0;
+    let correctCount = 0;
+    let timerId = null;
+    let endAt = 0;
+    let isAttacking = false;
+    let isLockingAnswer = false;
+    let soundEnabled = true;
+    let audioCtx = null;
 
-let currentUser=null;
-let currentAnswer=null;
-
-function bindPinToggle(btnId,inputId){
-  const btn=document.getElementById(btnId);
-  const inp=document.getElementById(inputId);
-  btn.addEventListener("click",()=>{
-    const isPass=inp.type==="password";
-    inp.type=isPass?"text":"password";
-    btn.textContent=isPass?"隠す":"表示";
-  });
-}
-bindPinToggle("toggleLoginPin","pinCode");
-bindPinToggle("toggleRegPin","regPin");
-
-const tabLogin=document.getElementById("tabLogin");
-const tabRegister=document.getElementById("tabRegister");
-const loginPanel=document.getElementById("loginPanel");
-const registerPanel=document.getElementById("registerPanel");
-
-function switchTab(mode){
-  const isLogin=mode==="login";
-  tabLogin.classList.toggle("active",isLogin);
-  tabRegister.classList.toggle("active",!isLogin);
-  loginPanel.style.display=isLogin?"block":"none";
-  registerPanel.style.display=isLogin?"none":"block";
-}
-tabLogin.onclick=()=>switchTab("login");
-tabRegister.onclick=()=>switchTab("register");
-
-async function postGas(payload){
-  const res=await fetch(GAS_URL,{
-    method:"POST",
-    redirect:"follow",
-    headers:{"Content-Type":"text/plain;charset=utf-8"},
-    body:JSON.stringify(payload)
-  });
-  const text=await res.text();
-  try{
-    return JSON.parse(text);
-  }catch(_){
-    throw new Error("HTTP "+res.status+" / "+text.slice(0,120));
-  }
-}
-
-document.getElementById("regBtn").addEventListener("click",async()=>{
-  const display_name=document.getElementById("regName").value.trim();
-  const login_id=document.getElementById("regId").value.trim().toLowerCase();
-  const pin_code=document.getElementById("regPin").value.trim();
-  const msg=document.getElementById("regMsg");
-
-  msg.className="msg";
-  msg.textContent="登録中...";
-
-  try{
-    const data=await postGas({
-      action:"register",
-      display_name,
-      login_id,
-      pin_code,
-      app_id:APP_ID
-    });
-
-    if(!data.ok){
-      msg.className="msg err";
-      if(data.error==="duplicate_id")msg.textContent="そのIDはすでに使われています。別のIDにしてください。";
-      else if(data.error==="invalid_id_format")msg.textContent="IDは半角の英小文字・数字で3〜16文字にしてください。";
-      else if(data.error==="invalid_pin_format")msg.textContent="PINは4けたの数字にしてください。";
-      else if(data.error==="empty_fields")msg.textContent="すべて入力してください。";
-      else msg.textContent="登録エラー: "+data.error;
-      return;
+    function togglePin(inputId, btn) {
+      const inp = document.getElementById(inputId);
+      const toText = inp.type === "password";
+      inp.type = toText ? "text" : "password";
+      btn.textContent = toText ? "隠す" : "表示";
     }
 
-    msg.className="msg ok";
-    msg.textContent="登録できました。ログイン画面へ切り替えます。";
-
-    document.getElementById("loginId").value=data.user.login_id;
-    document.getElementById("pinCode").value=pin_code;
-    setTimeout(()=>{
-      switchTab("login");
-      document.getElementById("loginMsg").className="msg ok";
-      document.getElementById("loginMsg").textContent="「ログイン」を押してスタートしよう。";
-    },800);
-  }catch(e){
-    msg.className="msg err";
-    msg.textContent="通信エラー: "+(e&&e.message?e.message:"不明");
-  }
-});
-
-document.getElementById("loginBtn").addEventListener("click",async()=>{
-  const login_id=document.getElementById("loginId").value.trim().toLowerCase();
-  const pin_code=document.getElementById("pinCode").value.trim();
-  const msg=document.getElementById("loginMsg");
-
-  msg.className="msg";
-  msg.textContent="確認中...";
-
-  try{
-    const data=await postGas({action:"login",login_id,pin_code});
-    if(!data.ok){
-      msg.className="msg err";
-      msg.textContent="IDまたはPINが違います。";
-      return;
+    function switchAuthTab(mode) {
+      const isLogin = mode === "login";
+      document.getElementById("tabLogin").className = "py-2 rounded-xl font-black text-sm " + (isLogin ? "bg-[#FF70A6] text-white" : "bg-gray-100 text-gray-500");
+      document.getElementById("tabRegister").className = "py-2 rounded-xl font-black text-sm " + (!isLogin ? "bg-[#FF70A6] text-white" : "bg-gray-100 text-gray-500");
+      document.getElementById("loginForm").classList.toggle("hidden", !isLogin);
+      document.getElementById("registerForm").classList.toggle("hidden", isLogin);
     }
-    currentUser=data.user;
-    document.getElementById("authView").style.display="none";
-    document.getElementById("appView").style.display="block";
-    renderStatus(data.user);
 
-    if(data.bonus_given){
-      const banner=document.getElementById("bonusBanner");
-      banner.textContent="ログインボーナス +"+data.bonus_amount+"pt ゲット";
-      banner.style.display="block";
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById("soundIcon").textContent = soundEnabled ? "🔊" : "🔇";
+      document.getElementById("soundText").textContent = soundEnabled ? "おとON" : "おとOFF";
+      if (soundEnabled) playTone(880, 0.12, "sine", 0.15);
     }
-    makeQuestion();
-  }catch(e){
-    msg.className="msg err";
-    msg.textContent="通信エラー: "+(e&&e.message?e.message:"不明");
-  }
-});
 
-function renderStatus(user){
-  document.getElementById("userLabel").textContent=user.display_name+" さん";
-  document.getElementById("streakLabel").textContent="連続: "+user.streak+"日";
-  document.getElementById("pointsLabel").textContent="pt: "+user.points;
-}
+    function playTone(freq, duration, type = "sine", vol = 0.2) {
+      if (!soundEnabled) return;
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(vol, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + duration + 0.03);
+      } catch (_) {}
+    }
 
-function makeQuestion(){
-  const a=Math.floor(Math.random()*8)+2;
-  const b=Math.floor(Math.random()*8)+2;
-  currentAnswer=a*b;
-  document.getElementById("questionText").textContent=a+" x "+b+" = ?";
-  document.getElementById("quizMsg").textContent="";
-
-  const set=new Set([currentAnswer]);
-  while(set.size<4){
-    const delta=(Math.floor(Math.random()*5)+1)*(Math.random()<0.5?-1:1);
-    const cand=currentAnswer+delta;
-    if(cand>0)set.add(cand);
-  }
-  const choices=Array.from(set).sort(()=>Math.random()-0.5);
-  const wrap=document.getElementById("choices");
-  wrap.innerHTML="";
-
-  choices.forEach((val)=>{
-    const btn=document.createElement("button");
-    btn.className="secondary";
-    btn.style.marginTop="0";
-    btn.textContent=val;
-    btn.onclick=()=>checkAnswer(val);
-    wrap.appendChild(btn);
-  });
-}
-
-async function checkAnswer(val){
-  const msg=document.getElementById("quizMsg");
-  if(val===currentAnswer){
-    msg.className="msg ok";
-    msg.textContent="せいかい (+5pt)";
-    currentUser.points+=5;
-    renderStatus(currentUser);
-    try{
-      await postGas({
-        action:"log_event",
-        user_id:currentUser.user_id,
-        event_type:"kuku_correct",
-        value:"+5",
-        app_id:APP_ID
+    async function postGas(payload) {
+      const res = await fetch(GAS_URL, {
+        method: "POST",
+        redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
       });
-    }catch(_){}
-  }else{
-    msg.className="msg err";
-    msg.textContent="おしい こたえは "+currentAnswer;
-  }
-}
+      const text = await res.text();
+      try { return JSON.parse(text); }
+      catch (_) { throw new Error("HTTP " + res.status + " / " + text.slice(0, 120)); }
+    }
 
-document.getElementById("nextBtn").addEventListener("click",makeQuestion);
-</script>
+    async function doRegister() {
+      const display_name = document.getElementById("regName").value.trim();
+      const login_id = document.getElementById("regId").value.trim().toLowerCase();
+      const pin_code = document.getElementById("regPin").value.trim();
+      const msg = document.getElementById("regMsg");
+      msg.className = "text-center text-xs font-bold text-gray-500 min-h-[20px]";
+      msg.textContent = "登録中...";
+      try {
+        const data = await postGas({ action: "register", display_name, login_id, pin_code, app_id: APP_ID });
+        if (!data.ok) {
+          msg.className = "text-center text-xs font-bold text-rose-500 min-h-[20px]";
+          msg.textContent = data.error === "duplicate_id" ? "そのIDは使われています。" : "入力内容を確認してください（" + data.error + "）";
+          return;
+        }
+        msg.className = "text-center text-xs font-bold text-emerald-600 min-h-[20px]";
+        msg.textContent = "登録完了！ログイン画面へうつります。";
+        document.getElementById("loginId").value = data.user.login_id;
+        document.getElementById("loginPin").value = pin_code;
+        setTimeout(() => switchAuthTab("login"), 700);
+      } catch (e) {
+        msg.className = "text-center text-xs font-bold text-rose-500 min-h-[20px] break-all";
+        msg.textContent = "通信エラー: " + (e.message || "不明");
+      }
+    }
+
+    async function doLogin() {
+      const login_id = document.getElementById("loginId").value.trim().toLowerCase();
+      const pin_code = document.getElementById("loginPin").value.trim();
+      const msg = document.getElementById("loginMsg");
+      msg.className = "text-center text-xs font-bold text-gray-500 min-h-[20px]";
+      msg.textContent = "確認中...";
+      try {
+        const data = await postGas({ action: "login", login_id, pin_code });
+        if (!data.ok) {
+          msg.className = "text-center text-xs font-bold text-rose-500 min-h-[20px]";
+          msg.textContent = "IDまたはPINが違います。";
+          return;
+        }
+        currentUser = data.user;
+        showStartScreen();
+      } catch (e) {
+        msg.className = "text-center text-xs font-bold text-rose-500 min-h-[20px] break-all";
+        msg.textContent = "通信エラー: " + (e.message || "不明");
+      }
+    }
+
+    function doLogout() {
+      currentUser = null;
+      document.getElementById("startScreen").classList.add("hidden");
+      document.getElementById("quizScreen").classList.add("hidden");
+      document.getElementById("resultScreen").classList.add("hidden");
+      document.getElementById("authScreen").classList.remove("hidden");
+    }
+
+    function showStartScreen() {
+      document.getElementById("authScreen").classList.add("hidden");
+      document.getElementById("quizScreen").classList.add("hidden");
+      document.getElementById("resultScreen").classList.add("hidden");
+      document.getElementById("startScreen").classList.remove("hidden");
+      document.getElementById("userGreeting").textContent = currentUser.display_name + " さん";
+      document.getElementById("userStatsLine").textContent =
+        `連続: ${currentUser.streak || 0}日 / 自己ベスト: ${currentUser.best_streak || 0}れんぞく / 累計: ${currentUser.points || 0}pt`;
+      renderDanCheckboxes();
+    }
+
+    function renderDanCheckboxes() {
+      const wrap = document.getElementById("danCheckboxContainer");
+      wrap.innerHTML = "";
+      for (let d = 1; d <= 9; d++) {
+        const active = selectedDans.includes(d);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "py-2 rounded-xl border-2 font-black text-xs " +
+          (active ? "bg-pink-100 border-pink-400 text-pink-600" : "bg-white border-gray-200 text-gray-400");
+        btn.textContent = d + "のだん";
+        btn.onclick = () => {
+          playTone(560, 0.05, "sine", 0.12);
+          if (active) selectedDans = selectedDans.filter(v => v !== d);
+          else { selectedDans.push(d); selectedDans.sort((a,b)=>a-b); }
+          renderDanCheckboxes();
+        };
+        wrap.appendChild(btn);
+      }
+    }
+
+    function selectDanPreset(type) {
+      selectedDans = type === "2-5" ? [2,3,4,5] : [1,2,3,4,5,6,7,8,9];
+      renderDanCheckboxes();
+    }
+
+    function startAttack() {
+      if (selectedDans.length === 0) {
+        document.getElementById("danWarning").classList.remove("hidden");
+        return;
+      }
+      document.getElementById("danWarning").classList.add("hidden");
+      currentStreak = 0; maxStreak = 0; correctCount = 0;
+      isAttacking = true; isLockingAnswer = false;
+      document.getElementById("currentStreakText").textContent = "0";
+      document.getElementById("bestStreakLive").textContent = currentUser.best_streak || 0;
+
+      document.getElementById("startScreen").classList.add("hidden");
+      document.getElementById("resultScreen").classList.add("hidden");
+      document.getElementById("quizScreen").classList.remove("hidden");
+
+      nextQuestion();
+      endAt = Date.now() + DURATION_MS;
+      clearInterval(timerId);
+      timerId = setInterval(updateTimerGauge, 100);
+      updateTimerGauge();
+      playTone(1046, 0.16, "sine", 0.2);
+    }
+
+    function updateTimerGauge() {
+      const remMs = Math.max(0, endAt - Date.now());
+      const sec = (remMs / 1000).toFixed(1);
+      const pct = (remMs / DURATION_MS) * 100;
+      const bar = document.getElementById("timeGaugeBar");
+      const txt = document.getElementById("timeLeftText");
+      txt.textContent = sec + "秒";
+      bar.style.width = pct + "%";
+
+      if (remMs > 30000) {
+        bar.className = "h-full bg-[#06D6A0] transition-colors duration-200";
+        txt.className = "text-lg md:text-xl font-fredoka text-emerald-600";
+      } else if (remMs > 10000) {
+        bar.className = "h-full bg-[#FFD166] transition-colors duration-200";
+        txt.className = "text-lg md:text-xl font-fredoka text-amber-500";
+      } else {
+        bar.className = "h-full bg-[#FF4D6D] transition-colors duration-200";
+        txt.className = "text-lg md:text-xl font-fredoka text-rose-600";
+      }
+      if (remMs <= 0) finishAttack(false);
+    }
+
+    function nextQuestion() {
+      const a = selectedDans[Math.floor(Math.random() * selectedDans.length)];
+      const b = Math.floor(Math.random() * 9) + 1;
+      currentQ = { a, b, ans: a * b };
+      answerInput = "";
+      document.getElementById("num1").textContent = a;
+      document.getElementById("num2").textContent = b;
+      renderAnswerInput();
+    }
+
+    function renderAnswerInput() {
+      const el = document.getElementById("answerDisplay");
+      el.innerHTML = answerInput ? answerInput : `<span class="animate-pulse text-pink-300 text-2xl">|</span>`;
+    }
+
+    function handleNumInput(d) {
+      if (!isAttacking || isLockingAnswer || answerInput.length >= 3) return;
+      playTone(540, 0.05, "sine", 0.12);
+      answerInput += d;
+      renderAnswerInput();
+    }
+    function handleNumBackspace() {
+      if (!isAttacking || isLockingAnswer) return;
+      answerInput = answerInput.slice(0, -1);
+      renderAnswerInput();
+    }
+    function handleNumClear() {
+      if (!isAttacking || isLockingAnswer) return;
+      answerInput = "";
+      renderAnswerInput();
+    }
+
+    function submitAnswer() {
+      if (!isAttacking || isLockingAnswer || !answerInput) return;
+      isLockingAnswer = true;
+      const val = parseInt(answerInput, 10);
+      const ok = val === currentQ.ans;
+      const overlay = document.getElementById("feedbackOverlay");
+      const icon = document.getElementById("feedbackIcon");
+      const text = document.getElementById("feedbackText");
+
+      if (ok) {
+        currentStreak += 1;
+        correctCount += 1;
+        if (currentStreak > maxStreak) maxStreak = currentStreak;
+        document.getElementById("currentStreakText").textContent = currentStreak;
+        document.getElementById("bestStreakLive").textContent = Math.max(currentUser.best_streak || 0, maxStreak);
+        playTone(1318, 0.14, "sine", 0.25);
+        icon.textContent = "⭕️";
+        text.textContent = currentStreak + "れんぞく！";
+        text.className = "text-2xl font-black text-pink-500 mt-1";
+      } else {
+        currentStreak = 0;
+        document.getElementById("currentStreakText").textContent = "0";
+        document.getElementById("questionBox").classList.add("animate-shake");
+        setTimeout(() => document.getElementById("questionBox").classList.remove("animate-shake"), 260);
+        playTone(150, 0.22, "triangle", 0.3);
+        icon.textContent = "❌";
+        text.textContent = "こたえは " + currentQ.ans;
+        text.className = "text-2xl font-black text-rose-500 mt-1";
+      }
+
+      overlay.classList.remove("hidden");
+      setTimeout(() => {
+        overlay.classList.add("hidden");
+        isLockingAnswer = false;
+        if (isAttacking) nextQuestion();
+      }, 360);
+    }
+
+    async function finishAttack(aborted) {
+      if (!isAttacking && aborted) return;
+      isAttacking = false;
+      clearInterval(timerId);
+      document.getElementById("quizScreen").classList.add("hidden");
+      document.getElementById("resultScreen").classList.remove("hidden");
+
+      const addPoints = correctCount * 2 + maxStreak * 5;
+      document.getElementById("resMaxStreak").textContent = maxStreak;
+      document.getElementById("resSummary").textContent = `正解: ${correctCount}問 / 獲得: +${addPoints}pt`;
+
+      if (maxStreak >= 10 && typeof confetti === "function") {
+        confetti({ particleCount: 70, spread: 65, origin: { y: 0.6 } });
+      }
+
+      const statusEl = document.getElementById("syncStatus");
+      statusEl.textContent = "シートへ保存中...";
+      try {
+        const data = await postGas({
+          action: "submit_score",
+          user_id: currentUser.user_id,
+          best_streak: maxStreak,
+          add_points: addPoints,
+          app_id: APP_ID
+        });
+        if (data.ok) {
+          currentUser.points = data.points;
+          currentUser.best_streak = data.best_streak;
+          statusEl.textContent = `保存完了！（自己ベスト: ${data.best_streak}れんぞく / 累計: ${data.points}pt）`;
+        } else {
+          statusEl.textContent = "保存エラー: " + data.error;
+        }
+      } catch (e) {
+        statusEl.textContent = "通信エラーで未保存: " + (e.message || "不明");
+      }
+    }
+
+    async function openRankingModal() {
+      const modal = document.getElementById("rankingModal");
+      const list = document.getElementById("rankingList");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      list.innerHTML = `<div class="text-center text-gray-400 py-6">よみこみ中...</div>`;
+      try {
+        const data = await postGas({ action: "get_ranking" });
+        if (!data.ok || !data.ranking) throw new Error(data.error || "取得失敗");
+        list.innerHTML = data.ranking.map((r, i) => `
+          <div class="flex items-center justify-between bg-amber-50 border border-amber-200 rounded-2xl px-4 py-2.5">
+            <div class="flex items-center gap-2.5">
+              <span class="font-black text-amber-600 w-6">${i + 1}位</span>
+              <span class="font-black text-[#5A4E65]">${escapeHtml(r.display_name || "ななし")}</span>
+            </div>
+            <div class="text-xs font-black text-pink-600">
+              ${r.best_streak}れんぞく <span class="text-gray-400 ml-1">/ ${r.points}pt</span>
+            </div>
+          </div>
+        `).join("") || `<div class="text-center text-gray-400 py-6">まだデータがありません</div>`;
+      } catch (e) {
+        list.innerHTML = `<div class="text-center text-rose-500 py-6">取得エラー: ${escapeHtml(e.message || "不明")}</div>`;
+      }
+    }
+
+    function closeRankingModal() {
+      document.getElementById("rankingModal").classList.add("hidden");
+      document.getElementById("rankingModal").classList.remove("flex");
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+  </script>
 </body>
 </html>
