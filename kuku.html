@@ -8,7 +8,270 @@
   body{font-family:sans-serif;background:#eef6ff;margin:0;padding:20px;color:#222;}
   .card{position:relative;max-width:480px;margin:0 auto;background:#fff;border-radius:14px;padding:20px 20px 38px;box-shadow:0 6px 20px rgba(0,0,0,0.08);}
   .tabs{display:flex;gap:8px;margin-bottom:16px;}
+  .tab{flex:1;padding:10px;border:none;border-radius:8px;<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>かけ算くく道場</title>
+<style>
+  body{font-family:sans-serif;background:#eef6ff;margin:0;padding:20px;color:#222;}
+  .card{position:relative;max-width:480px;margin:0 auto;background:#fff;border-radius:14px;padding:20px 20px 38px;box-shadow:0 6px 20px rgba(0,0,0,0.08);}
+  .tabs{display:flex;gap:8px;margin-bottom:16px;}
   .tab{flex:1;padding:10px;border:none;border-radius:8px;background:#e2e8f0;color:#475569;font-weight:bold;cursor:pointer;font-size:14px;}
+  .tab.active{background:#2563eb;color:#fff;}
+  .pin-wrap{display:flex;gap:8px;align-items:center;margin-top:8px;}
+  .pin-wrap input{margin-top:0;flex:1;}
+  .eye-btn{padding:12px 14px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;color:#334155;font-size:13px;font-weight:bold;cursor:pointer;white-space:nowrap;}
+  input,button.action{width:100%;padding:12px;margin-top:8px;border-radius:8px;font-size:16px;box-sizing:border-box;}
+  input{border:1px solid #cbd5e1;}
+  button.action{background:#2563eb;color:#fff;border:none;cursor:pointer;font-weight:bold;margin-top:12px;}
+  button.secondary{background:#e2e8f0;color:#1e293b;border:none;border-radius:8px;padding:12px;font-size:16px;font-weight:bold;cursor:pointer;width:100%;margin-top:10px;}
+  .hint{font-size:12px;color:#64748b;margin-top:4px;}
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px;}
+  .status{display:flex;justify-content:space-between;background:#f1f5f9;padding:10px 12px;border-radius:8px;font-size:14px;}
+  .banner{background:#fef9c3;border:1px solid #facc15;padding:10px;border-radius:8px;margin:12px 0;display:none;text-align:center;font-weight:bold;}
+  .q{font-size:36px;text-align:center;margin:20px 0;font-weight:bold;}
+  .msg{min-height:24px;text-align:center;margin-top:12px;font-weight:bold;font-size:13px;word-break:break-all;}
+  .err{color:#dc2626;}
+  .ok{color:#16a34a;}
+  .ver{position:absolute;right:14px;bottom:10px;font-size:11px;color:#94a3b8;}
+</style>
+</head>
+<body>
+<div class="card">
+  <div id="authView">
+    <h2 style="margin-top:0;text-align:center;">かけ算くく道場</h2>
+    <div class="tabs">
+      <button id="tabLogin" class="tab active" type="button">ログイン</button>
+      <button id="tabRegister" class="tab" type="button">はじめての人</button>
+    </div>
+
+    <div id="loginPanel">
+      <input id="loginId" placeholder="ログインID（例: sae）">
+      <div class="pin-wrap">
+        <input id="pinCode" type="password" inputmode="numeric" maxlength="4" placeholder="4けたの暗証番号（PIN）">
+        <button id="toggleLoginPin" class="eye-btn" type="button">表示</button>
+      </div>
+      <button id="loginBtn" class="action" type="button">ログイン</button>
+      <div id="loginMsg" class="msg"></div>
+    </div>
+
+    <div id="registerPanel" style="display:none;">
+      <input id="regName" placeholder="ニックネーム（例: はると）">
+      <input id="regId" placeholder="つくりたいID（例: haruto）">
+      <div class="hint">※ 半角の英小文字・数字のみ（3〜16文字）</div>
+      <div class="pin-wrap">
+        <input id="regPin" type="password" inputmode="numeric" maxlength="4" placeholder="4けたの数字（PIN）">
+        <button id="toggleRegPin" class="eye-btn" type="button">表示</button>
+      </div>
+      <div class="hint">※ 忘れないようにメモしておこう</div>
+      <button id="regBtn" class="action" type="button">IDをつくる</button>
+      <div id="regMsg" class="msg"></div>
+    </div>
+  </div>
+
+  <div id="appView" style="display:none;">
+    <div class="status">
+      <span id="userLabel">-</span>
+      <span id="streakLabel">連続: 0日</span>
+      <span id="pointsLabel">pt: 0</span>
+    </div>
+    <div id="bonusBanner" class="banner"></div>
+    <div id="questionText" class="q">2 x 3 = ?</div>
+    <div id="choices" class="grid"></div>
+    <div id="quizMsg" class="msg"></div>
+    <button id="nextBtn" class="secondary" type="button">次の問題</button>
+  </div>
+
+  <div class="ver">v2027.01.02-6</div>
+</div>
+
+<script>
+const GAS_URL="https://script.google.com/macros/s/AKfycbx0eTJ808t4T9JSD3LcFwH8wuYoLBHKlkl_CYwoXh5Iy0eMXrdoTkoPGuJAtQjtRKWd/exec";
+const APP_ID="kuku_trial_v1";
+
+let currentUser=null;
+let currentAnswer=null;
+
+function bindPinToggle(btnId,inputId){
+  const btn=document.getElementById(btnId);
+  const inp=document.getElementById(inputId);
+  btn.addEventListener("click",()=>{
+    const isPass=inp.type==="password";
+    inp.type=isPass?"text":"password";
+    btn.textContent=isPass?"隠す":"表示";
+  });
+}
+bindPinToggle("toggleLoginPin","pinCode");
+bindPinToggle("toggleRegPin","regPin");
+
+const tabLogin=document.getElementById("tabLogin");
+const tabRegister=document.getElementById("tabRegister");
+const loginPanel=document.getElementById("loginPanel");
+const registerPanel=document.getElementById("registerPanel");
+
+function switchTab(mode){
+  const isLogin=mode==="login";
+  tabLogin.classList.toggle("active",isLogin);
+  tabRegister.classList.toggle("active",!isLogin);
+  loginPanel.style.display=isLogin?"block":"none";
+  registerPanel.style.display=isLogin?"none":"block";
+}
+tabLogin.onclick=()=>switchTab("login");
+tabRegister.onclick=()=>switchTab("register");
+
+async function postGas(payload){
+  const res=await fetch(GAS_URL,{
+    method:"POST",
+    redirect:"follow",
+    headers:{"Content-Type":"text/plain;charset=utf-8"},
+    body:JSON.stringify(payload)
+  });
+  const text=await res.text();
+  try{
+    return JSON.parse(text);
+  }catch(_){
+    throw new Error("HTTP "+res.status+" / "+text.slice(0,120));
+  }
+}
+
+document.getElementById("regBtn").addEventListener("click",async()=>{
+  const display_name=document.getElementById("regName").value.trim();
+  const login_id=document.getElementById("regId").value.trim().toLowerCase();
+  const pin_code=document.getElementById("regPin").value.trim();
+  const msg=document.getElementById("regMsg");
+
+  msg.className="msg";
+  msg.textContent="登録中...";
+
+  try{
+    const data=await postGas({
+      action:"register",
+      display_name,
+      login_id,
+      pin_code,
+      app_id:APP_ID
+    });
+
+    if(!data.ok){
+      msg.className="msg err";
+      if(data.error==="duplicate_id")msg.textContent="そのIDはすでに使われています。別のIDにしてください。";
+      else if(data.error==="invalid_id_format")msg.textContent="IDは半角の英小文字・数字で3〜16文字にしてください。";
+      else if(data.error==="invalid_pin_format")msg.textContent="PINは4けたの数字にしてください。";
+      else if(data.error==="empty_fields")msg.textContent="すべて入力してください。";
+      else msg.textContent="登録エラー: "+data.error;
+      return;
+    }
+
+    msg.className="msg ok";
+    msg.textContent="登録できました。ログイン画面へ切り替えます。";
+
+    document.getElementById("loginId").value=data.user.login_id;
+    document.getElementById("pinCode").value=pin_code;
+    setTimeout(()=>{
+      switchTab("login");
+      document.getElementById("loginMsg").className="msg ok";
+      document.getElementById("loginMsg").textContent="「ログイン」を押してスタートしよう。";
+    },800);
+  }catch(e){
+    msg.className="msg err";
+    msg.textContent="通信エラー: "+(e&&e.message?e.message:"不明");
+  }
+});
+
+document.getElementById("loginBtn").addEventListener("click",async()=>{
+  const login_id=document.getElementById("loginId").value.trim().toLowerCase();
+  const pin_code=document.getElementById("pinCode").value.trim();
+  const msg=document.getElementById("loginMsg");
+
+  msg.className="msg";
+  msg.textContent="確認中...";
+
+  try{
+    const data=await postGas({action:"login",login_id,pin_code});
+    if(!data.ok){
+      msg.className="msg err";
+      msg.textContent="IDまたはPINが違います。";
+      return;
+    }
+    currentUser=data.user;
+    document.getElementById("authView").style.display="none";
+    document.getElementById("appView").style.display="block";
+    renderStatus(data.user);
+
+    if(data.bonus_given){
+      const banner=document.getElementById("bonusBanner");
+      banner.textContent="ログインボーナス +"+data.bonus_amount+"pt ゲット";
+      banner.style.display="block";
+    }
+    makeQuestion();
+  }catch(e){
+    msg.className="msg err";
+    msg.textContent="通信エラー: "+(e&&e.message?e.message:"不明");
+  }
+});
+
+function renderStatus(user){
+  document.getElementById("userLabel").textContent=user.display_name+" さん";
+  document.getElementById("streakLabel").textContent="連続: "+user.streak+"日";
+  document.getElementById("pointsLabel").textContent="pt: "+user.points;
+}
+
+function makeQuestion(){
+  const a=Math.floor(Math.random()*8)+2;
+  const b=Math.floor(Math.random()*8)+2;
+  currentAnswer=a*b;
+  document.getElementById("questionText").textContent=a+" x "+b+" = ?";
+  document.getElementById("quizMsg").textContent="";
+
+  const set=new Set([currentAnswer]);
+  while(set.size<4){
+    const delta=(Math.floor(Math.random()*5)+1)*(Math.random()<0.5?-1:1);
+    const cand=currentAnswer+delta;
+    if(cand>0)set.add(cand);
+  }
+  const choices=Array.from(set).sort(()=>Math.random()-0.5);
+  const wrap=document.getElementById("choices");
+  wrap.innerHTML="";
+
+  choices.forEach((val)=>{
+    const btn=document.createElement("button");
+    btn.className="secondary";
+    btn.style.marginTop="0";
+    btn.textContent=val;
+    btn.onclick=()=>checkAnswer(val);
+    wrap.appendChild(btn);
+  });
+}
+
+async function checkAnswer(val){
+  const msg=document.getElementById("quizMsg");
+  if(val===currentAnswer){
+    msg.className="msg ok";
+    msg.textContent="せいかい (+5pt)";
+    currentUser.points+=5;
+    renderStatus(currentUser);
+    try{
+      await postGas({
+        action:"log_event",
+        user_id:currentUser.user_id,
+        event_type:"kuku_correct",
+        value:"+5",
+        app_id:APP_ID
+      });
+    }catch(_){}
+  }else{
+    msg.className="msg err";
+    msg.textContent="おしい こたえは "+currentAnswer;
+  }
+}
+
+document.getElementById("nextBtn").addEventListener("click",makeQuestion);
+</script>
+</body>
+</html>
+background:#e2e8f0;color:#475569;font-weight:bold;cursor:pointer;font-size:14px;}
   .tab.active{background:#2563eb;color:#fff;}
   .pin-wrap{display:flex;gap:8px;align-items:center;margin-top:8px;}
   .pin-wrap input{margin-top:0;flex:1;}
