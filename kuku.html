@@ -22,7 +22,7 @@
   .status{display:flex;justify-content:space-between;background:#f1f5f9;padding:10px 12px;border-radius:8px;font-size:14px;}
   .banner{background:#fef9c3;border:1px solid #facc15;padding:10px;border-radius:8px;margin:12px 0;display:none;text-align:center;font-weight:bold;}
   .q{font-size:36px;text-align:center;margin:20px 0;font-weight:bold;}
-  .msg{min-height:24px;text-align:center;margin-top:12px;font-weight:bold;font-size:14px;}
+  .msg{min-height:24px;text-align:center;margin-top:12px;font-weight:bold;font-size:13px;word-break:break-all;}
   .err{color:#dc2626;}
   .ok{color:#16a34a;}
   .ver{position:absolute;right:14px;bottom:10px;font-size:11px;color:#94a3b8;}
@@ -74,7 +74,7 @@
     <button id="nextBtn" class="secondary" type="button">次の問題</button>
   </div>
 
-  <div class="ver">v2027.01.02-3</div>
+  <div class="ver">v2027.01.02-4</div>
 </div>
 
 <script>
@@ -125,7 +125,6 @@ async function postGas(payload){
   }
 }
 
-
 document.getElementById("regBtn").addEventListener("click",async()=>{
   const display_name=document.getElementById("regName").value.trim();
   const login_id=document.getElementById("regId").value.trim().toLowerCase();
@@ -166,7 +165,7 @@ document.getElementById("regBtn").addEventListener("click",async()=>{
     },800);
   }catch(e){
     msg.className="msg err";
-    msg.textContent="通信エラー: URLや公開設定を確認してください。";
+    msg.textContent="通信エラー: "+(e&&e.message?e.message:"不明");
   }
 });
 
@@ -198,7 +197,7 @@ document.getElementById("loginBtn").addEventListener("click",async()=>{
     makeQuestion();
   }catch(e){
     msg.className="msg err";
-    msg.textContent="通信エラー: URLや公開設定を確認してください。";
+    msg.textContent="通信エラー: "+(e&&e.message?e.message:"不明");
   }
 });
 
@@ -247,7 +246,8 @@ async function checkAnswer(val){
         action:"log_event",
         user_id:currentUser.user_id,
         event_type:"kuku_correct",
-        value:APP_ID+":+5"
+        value:"+5",
+        app_id:APP_ID
       });
     }catch(_){}
   }else{
