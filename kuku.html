@@ -114,6 +114,7 @@ tabRegister.onclick=()=>switchTab("register");
 async function postGas(payload){
   const res=await fetch(GAS_URL,{
     method:"POST",
+    redirect:"follow",
     headers:{"Content-Type":"text/plain;charset=utf-8"},
     body:JSON.stringify(payload)
   });
@@ -124,6 +125,7 @@ async function postGas(payload){
     throw new Error("HTTP "+res.status+" / "+text.slice(0,120));
   }
 }
+
 
 document.getElementById("regBtn").addEventListener("click",async()=>{
   const display_name=document.getElementById("regName").value.trim();
